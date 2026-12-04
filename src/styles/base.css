@@ -86,7 +86,8 @@ img { display: block; height: auto; max-width: 100%; }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding-block: 32px; font-size: 14px; color: var(--ink-muted); }
 .foot .brand { display: grid; gap: 10px; }
 .foot .brand span { font: italic 400 16px/1.4 var(--serif); }
-.foot .brand .trademark { font-size: 12px; }
+/* The trademark lines of Google Play and Apple keep to a column, so the page links stay beside them on desktop (stavewise#1147). */
+.foot .brand .trademark { font-size: 12px; max-width: 54ch; text-wrap: pretty; }
 .foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .foot .pages a { font: 500 11px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; }
 .foot .pages a.mail { font-size: 12px; letter-spacing: 0.02em; text-transform: none; }
