@@ -43,6 +43,12 @@ jobs:
       # The same checks as in the PR (check.yml).
       - run: npm run check
 
+      # Spec 46 (stavewise#1149): while testFlightUrl in src/site.ts is still
+      # the placeholder, the run ends red here and sends nothing, with or
+      # without secrets. Not part of npm run check, so the PR stays green.
+      - name: Beta link guard
+        run: sh scripts/beta-link-guard.sh dist
+
       # Secrets from #538 point 7. The guard always exits 0 and writes
       # enabled=true only when all four are set.
       - name: Deploy guard
