@@ -2,7 +2,7 @@
 // ticket stavewise#1145): after the open test, before the test team. And the beta
 // badge that links there (ticket stavewise#1146).
 import { describe, expect, it } from 'vitest';
-import { FILES, documentOf, pathOf } from './dist';
+import { FILES, documentOf, pathOf, read } from './dist';
 
 const TESTFLIGHT_URL = 'https://testflight.apple.com/join/PLATZHALTER';
 
@@ -185,6 +185,19 @@ describe.each(['de', 'en'] as const)('/%s/beta', (lang) => {
     const doc = documentOf(pathOf(lang, 'beta'));
     expect(doc.querySelector('.beta-badge, .stores')).toBeNull();
     expect(doc.querySelectorAll('main a.play-badge')).toHaveLength(1);
+  });
+});
+
+// Google asks for a quarter of the badge height (48px) as clear space around the
+// Play badge, also towards the note below it (Leo's decision on stavewise#1146,
+// ticket stavewise#1150): hero and guide call to action share the .store rule.
+describe('clear space below the Play badge', () => {
+  it('sets the note 12px below the badge in its group', () => {
+    const css = FILES.filter((file) => file.endsWith('.css')).map(read).join('\n');
+    const rules = [...css.matchAll(/(?:^|[}\s,])\.store\{([^}]*)\}/g)].map((m) => m[1]!);
+    expect(rules).not.toHaveLength(0);
+    const gaps = rules.flatMap((decl) => [...decl.matchAll(/(?:^|;)\s*gap:\s*([^;]+)/g)].map((m) => m[1]!.trim()));
+    expect(gaps).toEqual(['12px']);
   });
 });
 
