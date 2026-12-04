@@ -136,7 +136,7 @@ const shots = [
                 </p>
               )}
               {q.link && (
-                <p class="more"><a href={pathOf(lang, q.link.page)}>{q.link.text}</a></p>
+                <p class="more"><a href={pathOf(lang, q.link.page) + (q.link.hash ? `#${q.link.hash}` : '')}>{q.link.text}</a></p>
               )}
             </div>
           </details>

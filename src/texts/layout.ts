@@ -14,6 +14,8 @@ export interface LayoutTexts {
   company: string;
   /** Trademark line Google asks for wherever the badge is shown (launch § 15.8 Nr. 5). */
   trademark: string;
+  /** Apple's trademark line, in the same paragraph after Google's (spec stavewise#1144, ticket stavewise#1147). */
+  trademarkApple: string;
   footerNavLabel: string;
   /** Footer link to /beta, the page about the open test (launch § 15.8, /beta Nr. 3). */
   beta: string;
@@ -32,6 +34,7 @@ export const layout: Record<Lang, LayoutTexts> = {
     playLink: 'Early Access in Google Play',
     company: 'Ein Produkt der Mind the Brain FlexCo, Innsbruck',
     trademark: 'Google Play und das Google Play-Logo sind Marken von Google LLC.',
+    trademarkApple: 'iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und weiteren Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
     footerNavLabel: 'Weitere Seiten',
     beta: 'Offener Test',
     impressum: 'Impressum',
@@ -61,6 +64,7 @@ export const layout: Record<Lang, LayoutTexts> = {
     playLink: 'Early access on Google Play',
     company: 'A product of Mind the Brain FlexCo, Innsbruck',
     trademark: 'Google Play and the Google Play logo are trademarks of Google LLC.',
+    trademarkApple: 'iPhone, iPad and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.',
     footerNavLabel: 'More pages',
     beta: 'Early access',
     impressum: 'Legal notice',

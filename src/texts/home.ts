@@ -27,8 +27,8 @@ export interface Way {
 export interface Question {
   question: string;
   answers: readonly string[];
-  /** Link line under the answer, to another page of the site. */
-  link?: { text: string; page: PageName };
+  /** Link line under the answer, to another page of the site; `hash` jumps to an ID on that page. */
+  link?: { text: string; page: PageName; hash?: string };
 }
 
 export interface HomeTexts {
@@ -161,9 +161,11 @@ export const home: Record<Lang, HomeTexts> = {
         question: 'Welche Geräte?',
         answers: ['Android-Phones und -Tablets ab Android 12. Das Phone hältst du quer, das Tablet in beide Richtungen.'],
       },
+      // Open beta for iPhone and iPad (spec stavewise#1144, ticket stavewise#1147).
       {
-        question: 'Gibt es Stavewise für iPhone?',
-        answers: ['Nein, nur für Android.'],
+        question: 'Gibt es Stavewise für iPhone und iPad?',
+        answers: ['Ja, als Beta über TestFlight.'],
+        link: { text: 'Mehr zur Beta', page: 'beta', hash: 'ios' },
       },
       // Open test (launch § 15.8 Nr. 3); goes away at production (§ 12.2 step 14).
       {
@@ -268,9 +270,11 @@ export const home: Record<Lang, HomeTexts> = {
         question: 'Which devices?',
         answers: ['Android phones and tablets running Android 12 or newer. You hold the phone in landscape, the tablet either way.'],
       },
+      // Open beta for iPhone and iPad (spec stavewise#1144, ticket stavewise#1147).
       {
-        question: 'Is there Stavewise for iPhone?',
-        answers: ['No, only for Android.'],
+        question: 'Is there Stavewise for iPhone and iPad?',
+        answers: ['Yes, as a beta through TestFlight.'],
+        link: { text: 'More about the beta', page: 'beta', hash: 'ios' },
       },
       // Open test (launch § 15.8 Nr. 3); goes away at production (§ 12.2 step 14).
       {
