@@ -84,11 +84,11 @@ describe.each(GUIDES)('$lang $name', (guide) => {
     const card = main().querySelector('.cta');
     expect(card).not.toBeNull();
     expect(card!.querySelectorAll('a.btn')).toHaveLength(0);
-    const badges = card!.querySelectorAll('.btn-row a.play-badge');
+    const badges = card!.querySelectorAll('.store a.play-badge');
     expect(badges).toHaveLength(1);
     expect(badges[0]!.getAttribute('href')).toBe(`https://play.google.com/store/apps/details?id=app.stavewise&hl=${guide.lang}`);
     expect(badges[0]!.querySelector('img')?.getAttribute('alt')).toBe(shared.badgeAlt);
-    expect(text(card!.querySelector('.btn-row .cta-note'))).toBe(shared.ctaNote);
+    expect(text(card!.querySelector('.store .cta-note'))).toBe(shared.ctaNote);
     expect(card!.querySelector(`a[href="${pathOf(guide.lang, 'beta')}"]`)).toBeNull();
   });
 

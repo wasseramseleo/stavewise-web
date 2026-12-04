@@ -48,6 +48,18 @@ img { display: block; height: auto; max-width: 100%; }
 /* Official Google Play badge (src/components/PlayBadge.astro): unchanged, 48px high; the 12px gap of .btn-row is the quarter height of clear space Google asks for. */
 .play-badge { display: inline-block; line-height: 0; }
 .play-badge img { display: block; height: 48px; width: auto; }
+/* Play badge and beta badge side by side (ticket stavewise#1146, drawing/website-ios-beta at 3816bf9): the note on the open test below the Play badge in its group; where the row is too narrow (360px, the card of a guide on a phone) the badges wrap below each other. The 12px column and 14px row gap keep Google's clear space. */
+.stores { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 12px; }
+.store { display: grid; gap: 7px; justify-items: start; }
+/* The note is wider than the Play badge; it must not push the beta badge away or into the next row. */
+.store .cta-note { width: 0; white-space: nowrap; }
+/* Beta badge (src/components/BetaBadge.astro): the box of the Play badge (48px high, at least 162px wide, radius 6px) as a hairline in ink, an own device icon, a mono line above the name. Tokens only, so light and dark need no rule of their own. */
+.beta-badge { display: inline-flex; align-items: center; gap: 8px; height: 48px; min-width: 162px; padding: 0 14px 0 10px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); text-decoration: none; }
+.beta-badge:hover { background: var(--ink); color: var(--paper); }
+.beta-badge svg { flex: none; width: 24px; height: 24px; }
+.beta-badge .two { display: grid; gap: 3px; }
+.beta-badge .top { font: 500 9px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.beta-badge .main { font: 600 16px/1.1 var(--sans); white-space: nowrap; }
 
 /* Card and readout */
 .card { background: var(--surface); border: 1px solid var(--outline); border-radius: 12px; padding: 24px; display: grid; gap: 10px; align-content: start; }
