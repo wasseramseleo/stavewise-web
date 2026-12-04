@@ -10,7 +10,7 @@ body:has(.home) { background-color: var(--page); background-image: url("data:ima
 .home .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6vw, 68px); line-height: 1.04; letter-spacing: -0.015em; }
 .home .hero h1 em { font-style: italic; }
 .home .hero-side p { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.45; color: var(--ink-muted); max-width: 36ch; }
-.home .hero .btn-row { margin-top: 28px; gap: 14px; }
+.home .hero .stores { margin-top: 28px; }
 
 /* The score: still frame by default, src/lib/score.ts adds the animation. */
 .home .score { display: block; width: 100%; height: auto; overflow: visible; }

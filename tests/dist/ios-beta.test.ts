@@ -1,7 +1,8 @@
 // /beta with the section on the open beta for iPhone and iPad (spec stavewise#1144,
-// ticket stavewise#1145): after the open test, before the test team.
+// ticket stavewise#1145): after the open test, before the test team. And the beta
+// badge that links there (ticket stavewise#1146).
 import { describe, expect, it } from 'vitest';
-import { documentOf } from './dist';
+import { FILES, documentOf, pathOf } from './dist';
 
 const TESTFLIGHT_URL = 'https://testflight.apple.com/join/PLATZHALTER';
 
@@ -123,5 +124,73 @@ describe.each(CASES)('$path, section on the beta for iPhone and iPad', (c) => {
       expect(el.querySelector('.label')).toBeNull();
       expect(el.querySelector('a[href*="privacy"]')).toBeNull();
     }
+  });
+});
+
+// The beta badge beside the Play badge (ticket stavewise#1146): in the hero of the
+// home page and in the call to action of the five guides, never on /beta.
+const BADGE = {
+  de: { top: 'Beta über TestFlight', main: 'iPhone und iPad', note: 'Android · offener Test' },
+  en: { top: 'Beta via TestFlight', main: 'iPhone and iPad', note: 'Android · early access' },
+} as const;
+
+/** Where the badge stands: the hero of the home page and the call to action of each guide. */
+const BADGE_PLACES = (['de', 'en'] as const).flatMap((lang) => [
+  { lang, path: pathOf(lang, 'home'), where: 'main .hero' },
+  ...(['connect', 'cable', 'bassClef', 'bothHands', 'app'] as const).map((name) => ({
+    lang,
+    path: pathOf(lang, name),
+    where: 'main .cta',
+  })),
+]);
+
+describe.each(BADGE_PLACES)('beta badge on $path', ({ lang, path, where }) => {
+  const place = () => documentOf(path).querySelector(where)!;
+  const badges = () => [...documentOf(path).querySelectorAll('a.beta-badge')];
+
+  it('is one link to the iOS section of /beta in the language of the page, named by both lines', () => {
+    expect(badges()).toHaveLength(1);
+    const badge = badges()[0]!;
+    expect(place().contains(badge)).toBe(true);
+    expect(badge.getAttribute('href')).toBe(`${pathOf(lang, 'beta')}#ios`);
+    expect(text(badge.querySelector('.top'))).toBe(BADGE[lang].top);
+    expect(text(badge.querySelector('.main'))).toBe(BADGE[lang].main);
+    expect(text(badge)).toBe(`${BADGE[lang].top} ${BADGE[lang].main}`);
+    expect(badge.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('draws its own device icon inline, hidden from screen readers, and no image', () => {
+    const badge = badges()[0]!;
+    const icons = [...badge.querySelectorAll('svg')];
+    expect(icons).toHaveLength(1);
+    expect(icons[0]!.getAttribute('aria-hidden')).toBe('true');
+    expect(icons[0]!.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(icons[0]!.querySelector('use, image')).toBeNull();
+    expect(badge.querySelector('img')).toBeNull();
+  });
+
+  it('stands after the Play badge, which keeps its note below it in a group of its own', () => {
+    const row = place().querySelector('.stores')!;
+    const groups = [...row.children];
+    expect(groups.map((g) => g.className)).toEqual(['store', 'store']);
+    const [play, beta] = groups;
+    expect([...play!.children].map((el) => el.className)).toEqual(['play-badge', 'cta-note']);
+    expect(text(play!.querySelector('.cta-note'))).toBe(BADGE[lang].note);
+    expect([...beta!.children]).toEqual(badges());
+  });
+});
+
+describe.each(['de', 'en'] as const)('/%s/beta', (lang) => {
+  it('has no beta badge; the Play badge of the open test stays alone', () => {
+    const doc = documentOf(pathOf(lang, 'beta'));
+    expect(doc.querySelector('.beta-badge, .stores')).toBeNull();
+    expect(doc.querySelectorAll('main a.play-badge')).toHaveLength(1);
+  });
+});
+
+describe('files from Apple', () => {
+  it('ships no image file from Apple: no Apple badge, no TestFlight icon', () => {
+    const images = FILES.filter((file) => /\.(svg|png|jpe?g|webp|avif|gif)$/i.test(file));
+    expect(images.filter((file) => /apple|app-?store|testflight|ios/i.test(file))).toEqual([]);
   });
 });
