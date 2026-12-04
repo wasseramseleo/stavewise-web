@@ -7,6 +7,7 @@ import { claimParts, home } from '../texts/home';
 import { pathOf, type Lang } from '../lib/i18n';
 import HeroScore from './HeroScore.astro';
 import PlayBadge from './PlayBadge.astro';
+import BetaBadge from './BetaBadge.astro';
 import { play } from '../texts/play';
 import { supportMail } from '../site';
 import basicsDe from '../assets/screenshots/de/basics.png';
@@ -41,9 +42,12 @@ const shots = [
       <h1>{claimLead}<em>{claimItalic}</em></h1>
       <div class="hero-side">
         <p>{t.subline}</p>
-        <div class="btn-row">
-          <PlayBadge lang={lang} />
-          <span class="cta-note">{play[lang].note}</span>
+        <div class="stores">
+          <div class="store">
+            <PlayBadge lang={lang} />
+            <span class="cta-note">{play[lang].note}</span>
+          </div>
+          <div class="store"><BetaBadge lang={lang} /></div>
         </div>
       </div>
     </div>
@@ -132,7 +136,7 @@ const shots = [
                 </p>
               )}
               {q.link && (
-                <p class="more"><a href={pathOf(lang, q.link.page)}>{q.link.text}</a></p>
+                <p class="more"><a href={pathOf(lang, q.link.page) + (q.link.hash ? `#${q.link.hash}` : '')}>{q.link.text}</a></p>
               )}
             </div>
           </details>

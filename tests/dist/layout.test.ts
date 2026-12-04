@@ -61,13 +61,22 @@ describe.each(PAGES)('$path', (page) => {
     ]);
   });
 
-  it('carries the Google Play trademark line in the footer', () => {
-    const line = documentOf(page.path).querySelector('footer .trademark');
-    expect(line?.textContent?.trim()).toBe(
-      page.lang === 'de'
-        ? 'Google Play und das Google Play-Logo sind Marken von Google LLC.'
-        : 'Google Play and the Google Play logo are trademarks of Google LLC.',
-    );
+  it('carries the trademark lines of Google Play and Apple in one footer paragraph, Google Play first', () => {
+    // Apple's line from spec stavewise#1144 and ticket stavewise#1147 (COPY_DEFAULTS at 3816bf9).
+    const lines = page.lang === 'de'
+      ? [
+          'Google Play und das Google Play-Logo sind Marken von Google LLC.',
+          'iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und weiteren Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
+        ]
+      : [
+          'Google Play and the Google Play logo are trademarks of Google LLC.',
+          'iPhone, iPad and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.',
+        ];
+    const paragraphs = [...documentOf(page.path).querySelectorAll('footer .trademark')];
+    expect(paragraphs).toHaveLength(1);
+    expect(paragraphs[0]!.tagName).toBe('P');
+    expect(paragraphs[0]!.closest('.brand')).not.toBeNull();
+    expect(paragraphs[0]!.textContent?.replace(/\s+/g, ' ').trim()).toBe(lines.join(' '));
   });
 
   it('links /beta in the footer as the open test, never as "Beta"', () => {
@@ -132,6 +141,11 @@ describe('dist/ as a whole', () => {
   it('ships the font licences', () => {
     expect(FILES).toContain('fonts/INSTRUMENT-SANS-OFL.txt');
     expect(FILES).toContain('fonts/JETBRAINS-MONO-OFL.txt');
+  });
+
+  it('keeps the trademark paragraph to 54 characters, so the page links stay beside it on desktop', () => {
+    const css = FILES.filter((file) => file.endsWith('.css')).map(read).join('\n');
+    expect(css).toMatch(/\.foot \.brand \.trademark\{[^}]*max-width:\s*54ch/);
   });
 
   it('has no page at the root (nginx picks the language)', () => {
