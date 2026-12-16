@@ -6,11 +6,11 @@
 import Base from '../../../layouts/Base.astro';
 import HomePage from '../../../components/HomePage.astro';
 import { home } from '../../../texts/home';
-import { META_CELLS, type MetaCell } from '../../../site';
+import { HOOK_CELLS, type HookCell } from '../../../site';
 
-export const getStaticPaths = () => META_CELLS.map((cell) => ({ params: { cell } }));
+export const getStaticPaths = () => HOOK_CELLS.map((cell) => ({ params: { cell } }));
 
-const cell = Astro.params.cell as MetaCell;
+const cell = Astro.params.cell as HookCell;
 const t = home.de;
 ---
 <Base lang="de" page="home" title={t.title} description={t.description} cell={cell}>

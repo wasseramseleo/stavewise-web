@@ -5,13 +5,13 @@
 // languages. Google's rules: at least 28px high, a quarter of the height as
 // clear space (the gap of .btn-row). One component for the hero, the guides and /beta.
 import { play } from '../texts/play';
-import { playUrl, type MetaCell } from '../site';
+import { playUrl, type HookCell } from '../site';
 import type { Lang } from '../lib/i18n';
 
 interface Props {
   lang: Lang;
   /** Only on the landing pages of the Meta ads. */
-  cell?: MetaCell;
+  cell?: HookCell;
 }
 
 const { lang, cell } = Astro.props;

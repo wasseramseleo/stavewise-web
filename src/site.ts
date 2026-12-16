@@ -11,10 +11,10 @@ export const betaFormUrl =
   'https://forms.office.com/Pages/ResponsePage.aspx?id=usvaxFJ9yUqH2KhXLAIoT2ieVcdFXUpHs7N5luK9m4lUNTE2R0kyRkRPRkc2QlBRS1hPUDExVDVMWS4u';
 
 /** Hook cells of the Meta ads (launch § 8.9); each has its own landing page /de/start/<cell>. */
-export const META_CELLS = ['hook-notenblatt', 'hook-kabel', 'hook-haende', 'hook-fehler'] as const;
-export type MetaCell = (typeof META_CELLS)[number];
+export const HOOK_CELLS = ['hook-notenblatt', 'hook-kabel', 'hook-haende', 'hook-fehler'] as const;
+export type HookCell = (typeof HOOK_CELLS)[number];
 
 /** Store listing of the app on Google Play, in the language of the page; with a cell, tagged with its UTM values. */
-export const playUrl = (lang: Lang, cell?: MetaCell): string =>
+export const playUrl = (lang: Lang, cell?: HookCell): string =>
   `https://play.google.com/store/apps/details?id=app.stavewise&hl=${lang}` +
   (cell ? `&referrer=${encodeURIComponent(`utm_source=meta&utm_medium=cpc&utm_campaign=${cell}`)}` : '');

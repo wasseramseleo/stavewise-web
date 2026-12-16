@@ -8,7 +8,7 @@ import { pathOf, type Lang } from '../lib/i18n';
 import HeroScore from './HeroScore.astro';
 import PlayBadge from './PlayBadge.astro';
 import { play } from '../texts/play';
-import { supportMail, type MetaCell } from '../site';
+import { supportMail, type HookCell } from '../site';
 import basicsDe from '../assets/screenshots/de/basics.png';
 import basicsEn from '../assets/screenshots/en/basics.png';
 import exerciseDe from '../assets/screenshots/de/exercise.png';
@@ -19,7 +19,7 @@ import statisticsEn from '../assets/screenshots/en/statistics.png';
 interface Props {
   lang: Lang;
   /** Only on the landing pages of the Meta ads. */
-  cell?: MetaCell;
+  cell?: HookCell;
 }
 
 const { lang, cell } = Astro.props;

@@ -4,7 +4,7 @@ import '../styles/base.css';
 import Wordmark from '../components/Wordmark.astro';
 import { layout } from '../texts/layout';
 import { neutralPathOf, otherLang, pathOf, type Lang, type PageName } from '../lib/i18n';
-import { playUrl, siteUrl, supportMail, type MetaCell } from '../site';
+import { playUrl, siteUrl, supportMail, type HookCell } from '../site';
 
 interface Props {
   lang: Lang;
@@ -12,7 +12,7 @@ interface Props {
   title: string;
   description: string;
   /** Only on the landing pages of the Meta ads, which are copies of the home page. */
-  cell?: MetaCell;
+  cell?: HookCell;
 }
 
 const { lang, page, title, description, cell } = Astro.props;
