@@ -1,5 +1,5 @@
 ---
-// Body of the home page /de/ and /en/ (variant B "Gerät", #545, #596); hero
+// Body of the home page /de/ and /en/ and of /de/start/<cell> (variant B "Gerät", #545, #596); hero
 // with the animated score (engraved score that behaves like an instrument).
 import { Image } from 'astro:assets';
 import '../styles/home.css';
@@ -8,7 +8,7 @@ import { pathOf, type Lang } from '../lib/i18n';
 import HeroScore from './HeroScore.astro';
 import PlayBadge from './PlayBadge.astro';
 import { play } from '../texts/play';
-import { supportMail } from '../site';
+import { supportMail, type HookCell } from '../site';
 import basicsDe from '../assets/screenshots/de/basics.png';
 import basicsEn from '../assets/screenshots/en/basics.png';
 import exerciseDe from '../assets/screenshots/de/exercise.png';
@@ -18,9 +18,11 @@ import statisticsEn from '../assets/screenshots/en/statistics.png';
 
 interface Props {
   lang: Lang;
+  /** Only on the landing pages of the Meta ads. */
+  cell?: HookCell;
 }
 
-const { lang } = Astro.props;
+const { lang, cell } = Astro.props;
 const t = home[lang];
 const [claimLead, claimItalic] = claimParts(t);
 
@@ -42,7 +44,7 @@ const shots = [
       <div class="hero-side">
         <p>{t.subline}</p>
         <div class="btn-row">
-          <PlayBadge lang={lang} />
+          <PlayBadge lang={lang} cell={cell} />
           <span class="cta-note">{play[lang].note}</span>
         </div>
       </div>

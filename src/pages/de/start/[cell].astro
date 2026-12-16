@@ -1,0 +1,18 @@
+---
+// Landing pages of the Meta ads (stavewise#1024, launch § 8.9): Meta rejects a
+// Play link as the target of a traffic ad, so each hook cell gets a copy of the
+// home page whose Play links carry its UTM values. Not in BUILT_PAGES, so not in
+// the sitemap; canonical is /de/.
+import Base from '../../../layouts/Base.astro';
+import HomePage from '../../../components/HomePage.astro';
+import { home } from '../../../texts/home';
+import { HOOK_CELLS, type HookCell } from '../../../site';
+
+export const getStaticPaths = () => HOOK_CELLS.map((cell) => ({ params: { cell } }));
+
+const cell = Astro.params.cell as HookCell;
+const t = home.de;
+---
+<Base lang="de" page="home" title={t.title} description={t.description} cell={cell}>
+  <HomePage lang="de" cell={cell} />
+</Base>
