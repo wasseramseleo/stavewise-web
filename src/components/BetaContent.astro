@@ -1,10 +1,13 @@
 ---
 // Body of the beta page, shared by /de/beta and /en/beta (#597): the open test
 // explained, the call for the closed test team below (launch § 15.8, variant C).
+// Between them the open beta for iPhone and iPad (spec stavewise#1144); its
+// heading carries the fixed ID ios, linked by the beta badge and the FAQ.
 import PlayBadge from './PlayBadge.astro';
 import { beta } from '../texts/beta';
+import { iosBeta } from '../texts/iosBeta';
 import { pathOf, type Lang } from '../lib/i18n';
-import { supportMail } from '../site';
+import { supportMail, testFlightUrl } from '../site';
 
 interface Props {
   lang: Lang;
@@ -14,6 +17,7 @@ interface Props {
 
 const { lang, formUrl } = Astro.props;
 const t = beta[lang];
+const ios = iosBeta[lang];
 ---
 <div class="doc">
   <span class="label">{t.label}</span>
@@ -25,6 +29,20 @@ const t = beta[lang];
     {t.what.map((point) => <li>{point}</li>)}
   </ul>
   <p>{t.feedbackBefore} <a class="mono" href={`mailto:${supportMail}`}>{supportMail}</a>{t.feedbackAfter}</p>
+  <h2 id="ios">{ios.heading}</h2>
+  <p>{ios.lead}</p>
+  <ol>
+    {ios.steps.map((step) => <li>{step}</li>)}
+  </ol>
+  <div class="btn-row">
+    <a class="btn btn-main plain" href={testFlightUrl} rel="noopener">{ios.button}</a>
+    <span class="cta-note">{ios.note}</span>
+  </div>
+  <h3>{ios.whatHeading}</h3>
+  <ul>
+    {ios.what.map((point) => <li>{point}</li>)}
+    <li>{ios.feedbackBefore} <a class="mono" href={`mailto:${supportMail}`}>{supportMail}</a>{ios.feedbackAfter}</li>
+  </ul>
   <h2>{t.teamHeading}</h2>
   <div class="box beta-form">
     <p>{t.team}</p>
