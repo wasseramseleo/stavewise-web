@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentOf, FILES } from './dist';
+import { documentOf, FILES, read } from './dist';
 
 const HEADINGS = {
   de: 'Noten lesen lernen, indem du sie spielst.',
@@ -82,6 +82,48 @@ const EARLY_ACCESS = {
       'Stavewise is in open testing on Google Play before its official launch. Anyone can install it, no invitation needed. The full version is a regular purchase and stays yours after launch. Until then, reviews go privately to us instead of publicly to the store.',
     link: 'More about early access',
   },
+} as const;
+
+/**
+ * Question on iPhone and iPad, word for word (spec stavewise#1144, ticket stavewise#1147;
+ * COPY_DEFAULTS of drawing/website-ios-beta at 3816bf9). It replaces "Gibt es Stavewise für
+ * iPhone?" in place, the sixth of seven questions (Leo's clarification on stavewise#1147).
+ */
+const IOS = {
+  de: {
+    question: 'Gibt es Stavewise für iPhone und iPad?',
+    answer: 'Ja, als Beta über TestFlight.',
+    link: 'Mehr zur Beta',
+    old: 'Nein, nur für Android.',
+  },
+  en: {
+    question: 'Is there Stavewise for iPhone and iPad?',
+    answer: 'Yes, as a beta through TestFlight.',
+    link: 'More about the beta',
+    old: 'No, only for Android.',
+  },
+} as const;
+
+/** All seven questions in their order; only the iPhone question (sixth) changes with the iOS beta. */
+const QUESTIONS = {
+  de: [
+    'Passt mein Klavier?',
+    NO_READING.de.question,
+    'Was kostet Stavewise?',
+    'Brauche ich ein Konto oder Internet?',
+    'Welche Geräte?',
+    IOS.de.question,
+    EARLY_ACCESS.de.question,
+  ],
+  en: [
+    'Will my piano work?',
+    NO_READING.en.question,
+    'What does Stavewise cost?',
+    'Do I need an account or internet?',
+    'Which devices?',
+    IOS.en.question,
+    EARLY_ACCESS.en.question,
+  ],
 } as const;
 
 const textOf = (el: Element | null | undefined) => el?.textContent?.replace(/\s+/g, ' ').trim();
@@ -187,6 +229,35 @@ describe.each(['de', 'en'] as const)('/%s/ home page', (lang) => {
     expect(textOf(links[0])).toBe(EARLY_ACCESS[lang].link);
   });
 
+  it('keeps the order of the questions, the iPhone question replaced in place as the sixth', () => {
+    const summaries = [...main().querySelectorAll('.faq details > summary')].map((s) => textOf(s));
+    expect(summaries).toEqual(QUESTIONS[lang]);
+  });
+
+  it('answers the question on iPhone and iPad with a yes and a link line to the iOS section of /beta', () => {
+    const ios = main().querySelectorAll('.faq details')[5]!;
+    expect(textOf(ios.querySelector('summary'))).toBe(IOS[lang].question);
+    const paragraphs = [...ios.querySelectorAll('div > p')];
+    expect(paragraphs.map((p) => textOf(p))).toEqual([IOS[lang].answer, IOS[lang].link]);
+    // Built like "Mehr zum offenen Test": a line of its own with one link.
+    expect(paragraphs[1]!.classList.contains('more')).toBe(true);
+    const links = [...ios.querySelectorAll('a')];
+    expect(links).toHaveLength(1);
+    expect(links[0]!.getAttribute('href')).toBe(`/${lang}/beta#ios`);
+    expect(textOf(links[0])).toBe(IOS[lang].link);
+    expect(links[0]!.parentElement).toBe(paragraphs[1]);
+  });
+
+  it('links an element that exists: /beta of its language has the ID ios', () => {
+    const href = main().querySelectorAll('.faq details')[5]!.querySelector('a')!.getAttribute('href')!;
+    const [path, hash] = href.split('#');
+    expect(documentOf(path!).getElementById(hash!)).not.toBeNull();
+  });
+
+  it('no longer says the app is only for Android', () => {
+    expect(doc().body.textContent).not.toContain(IOS[lang].old);
+  });
+
   it('promises no "real melodies", names no price and links no pianos page', () => {
     const text = doc().body.textContent ?? '';
     expect(text).not.toMatch(/echte Melodie/i);
@@ -233,6 +304,13 @@ describe.each(['de', 'en'] as const)('/%s/ home page', (lang) => {
   it('links the support address for teachers', () => {
     const hrefs = [...main().querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('mailto:support@stavewise.app');
+  });
+});
+
+describe('the old answer on iPhone', () => {
+  it('occurs on no page of dist/', () => {
+    const pages = FILES.filter((file) => file.endsWith('.html'));
+    expect(pages.filter((file) => read(file).includes(IOS.de.old) || read(file).includes(IOS.en.old))).toEqual([]);
   });
 });
 
