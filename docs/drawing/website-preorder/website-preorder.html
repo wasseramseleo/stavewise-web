@@ -348,8 +348,8 @@ img { display: block; height: auto; max-width: 100%; }
 .store { display: grid; gap: 12px; justify-items: start; }
 .store .cta-note { width: 0; white-space: nowrap; }
 .home .hero .stores { margin-top: 28px; }
-/* 44ch instead of 54ch: the longer link to /beta keeps the page links beside the trademark lines on desktop. */
-.foot .brand .trademark { max-width: 44ch; text-wrap: pretty; }
+/* 48ch instead of 54ch: the Apple line is longer now and stays a compact block beside the page links. */
+.foot .brand .trademark { max-width: 48ch; text-wrap: pretty; }
 .foot .brand .trademark [data-k] { font: inherit; }
 
 /* ===== New for the pre-order (this drawing) ===== */
@@ -369,6 +369,26 @@ img { display: block; height: auto; max-width: 100%; }
 .pills { display: flex; align-items: center; gap: 28px; }
 .led.pre { background: none; box-shadow: inset 0 0 0 2px var(--success); }
 @container screen (max-width: 720px) { .pills { gap: 16px; } }
+/* INVENTED (round 2): the LED of the header again in front of the notes below the badges; on phones the note has
+   the size of the header links, so both fit side by side down to 360px. Names of products keep their own
+   spelling (iPhone, iPad, iOS, App Store, as Apple asks), so notes and header links are no longer in capitals. */
+.stores { column-gap: 28px; }
+.cta-note, .play-link { text-transform: none; letter-spacing: 0.02em; }
+.cta-note { font-size: 12px; }
+.play-link { font-size: 13px; }
+.store .cta-note { display: inline-flex; align-items: center; gap: 8px; }
+.home .readout .label.as-is { text-transform: none; font-size: 12px; line-height: 14px; letter-spacing: 0.06em; }
+@container screen (max-width: 440px) { .stores { column-gap: 12px; } .store .cta-note { font-size: 11px; gap: 7px; } .play-link { font-size: 12px; letter-spacing: 0; } }
+/* No single words on the last line. */
+.home .readout small { text-wrap: balance; }
+.home .ways li, .home .card p, .home details p, .doc li, .doc p { text-wrap: pretty; }
+/* INVENTED (round 2): which cable for which socket, as two mono rows instead of a sentence. */
+.home .cables { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 10px 0 4px; font: 500 12px/1.4 var(--mono); border-bottom: 1px solid var(--outline); }
+.home .cables dt, .home .cables dd { margin: 0; padding: 8px 0; border-top: 1px solid var(--outline); }
+.home .cables dt { padding-right: 20px; color: var(--ink-muted); }
+.home .cables dd { color: var(--ink); }
+/* /beta: an Apple badge keeps its clear space to the heading of the beta below it. */
+.doc .btn-row + h3 { margin-top: 20px; }
 /* INVENTED: one readout with two systems: two lines as high as the single value beside them. */
 .home .readout .well.pair { display: grid; font: 500 20px/23px var(--mono); letter-spacing: -0.02em; white-space: nowrap; }
 .home .readouts.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -416,15 +436,16 @@ img { display: block; height: auto; max-width: 100%; }
 // ---------------------------------------------------------------------------------------------
 // Round and current state. DEFAULTS and COPY_DEFAULTS are the agreed state after each round.
 // ---------------------------------------------------------------------------------------------
-const ROUND = 1;
+const ROUND = 2;
 const SCREEN_NAME = 'Website zur Vorbestellung (drawing/website-preorder)';
 
 const DEFAULTS = {
   notes: 'both',     // the mono notes below the badges
   pill: 'two',       // the header pill, on every page
-  readout: 'pair',   // the readout that names the systems
+  readout: 'swap',   // the readouts that name the systems
   guide: 'same',     // the call to action at the end of a guide
-  betaStore: 'link', // how the iOS section on /beta points to the pre-order
+  betaStore: 'badge', // how the iOS section on /beta points to the pre-order
+  betaHead: 'both', // what the head of /beta is about
 };
 
 // New and changed texts. Everything not listed here is the text of the site. Texts stay trimmed; the
@@ -435,80 +456,92 @@ const COPY_DEFAULTS = {
     pillApple: 'App Store',
     pillPlay: 'Google Play',
     pillPre: 'Im App Store vorbestellen',
-    subline: 'Melodien mit beiden Händen, an deinem E-⁠Piano. Für iPhone, iPad und Android, per USB oder Bluetooth-MIDI.',
+    subline: 'Melodien mit beiden Händen, an deinem E-⁠Piano, per USB oder Bluetooth-⁠MIDI.',
     devicesLabel: 'Geräte',
-    usbStep2: 'Ein Kabel USB-B auf USB-C, oder ein USB-⁠A-⁠Kabel mit Adapter: OTG für Android, Apples Kamera-Adapter für ein iPhone mit Lightning. Reine Ladekabel gehen nicht.',
-    btStep2: 'Nicht in den Einstellungen des Geräts koppeln, sondern in Stavewise.',
+    usbStep2: 'Ein passendes Datenkabel nehmen. Reine Ladekabel gehen nicht.',
+    btStep2: 'In Stavewise verbinden, nicht in den Bluetooth-Einstellungen.',
     waysGuide: 'Anleitung für Android',
-    fullText: 'Die Grundlagen und Level 1 bis 9 sind frei. Die Vollversion mit allen 65 Leveln und dem Sandkasten kaufst du einmal, im App Store oder in Google Play: kein Abo, keine Werbung.',
-    pianoAnswer: 'Wenn es eine USB-Buchse „USB to Host“ hat oder Bluetooth-MIDI, sehr wahrscheinlich. Für USB brauchst du je nach Gerät noch einen Adapter. Ein akustisches Klavier geht nicht.',
-    costAnswer: 'Level 1 bis 9 sind kostenlos, ebenso Statistik, Streak und Erinnerung. Die Vollversion kaufst du einmal, im App Store oder in Google Play; der Kauf gilt nur in diesem Store. Kein Abo, keine Werbung.',
-    devicesAnswer: 'iPhone und iPad ab iOS 18.5, Android-Phones und -Tablets ab Android 12. Das Phone hältst du quer, das Tablet in beide Richtungen.',
+    fullText: 'Grundlagen und Level 1 bis 9 sind frei. Für alle 65 Level und den Sandkasten zahlst du einmal, im App Store oder in Google Play. Kein Abo, keine Werbung.',
+    pianoAnswer: 'Sehr wahrscheinlich, wenn es „USB to Host“ oder Bluetooth-MIDI hat. Ein akustisches Klavier geht nicht.',
+    costAnswer: 'Level 1 bis 9 sind kostenlos, ebenso Statistik, Streak und Erinnerung. Die Vollversion kaufst du einmal, ohne Abo. Ein Kauf im App Store gilt nicht für Android und umgekehrt.',
+    devicesAnswer: 'iPhone und iPad ab iOS 18.5, Android-Phones und -Tablets ab Android 12. Phones hältst du quer, Tablets quer oder hochkant.',
     faqQuestion: 'Gibt es Stavewise für iPhone und iPad?',
-    faqAnswer: 'Ja, du kannst es im App Store vorbestellen. Das kostet nichts, und am Erscheinungstag bekommst du eine Mitteilung.',
-    faqLink: 'Im App Store vorbestellen',
-    ctaText: 'Stavewise trainiert Notenlesen an deinem E-Piano: Melodien mit beiden Händen, für iPhone, iPad und Android, per USB oder Bluetooth-MIDI.',
-    trademark: 'Apple, das Apple-Logo, iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und weiteren Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
-    footBeta: 'Offener Test und Beta',
-    iosHeading: 'Beta für iPhone und iPad',
-    iosLead1: 'Stavewise für iPhone und iPad kannst du',
-    iosLeadLink: 'im App Store vorbestellen',
-    iosLead2: '. Bis es erscheint, läuft es als offene Beta über TestFlight, Apples App für Betas.',
-    step1: 'TestFlight aus dem App Store installieren.',
-    step2: 'Den Beta-Link auf dem iPhone oder iPad öffnen.',
-    step3: 'Klavier verbinden, per USB oder Bluetooth-MIDI.',
-    linkButton: 'Beta-Link öffnen',
-    linkNote: 'iPhone und iPad · ab iOS 18.5',
-    whatHeading: 'Was die Beta heißt',
-    what1: 'Die Vollversion kostet in der Beta nichts; der Kauf gilt nicht für den App Store.',
-    what2: 'Ein Beta-Stand läuft nach 90 Tagen ab; neue kommen über TestFlight.',
-    feedbackBefore: 'Rückmeldung in TestFlight oder an',
-    feedbackAfter: ', am besten mit Piano-Modell.',
+    faqAnswer: 'Ja, zum Vorbestellen im App Store. Das ist kostenlos, und sobald Stavewise erscheint, bekommst du eine Mitteilung.',
+    faqLink: 'Jetzt vorbestellen',
+    ctaText: 'Melodien mit beiden Händen, an deinem E-Piano, per USB oder Bluetooth-MIDI.',
+    trademark: 'Apple, das Apple-Logo, iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und anderen Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
+    footBeta: 'Vorab testen',
+    iosHeading: 'Stavewise für iPhone und iPad',
+    step1: 'TestFlight aus dem App Store laden.',
+    step2: 'Auf dem iPhone oder iPad „In TestFlight öffnen“ antippen.',
+    step3: 'Klavier per USB oder Bluetooth-⁠MIDI verbinden.',
+    linkButton: 'In TestFlight öffnen',
+    linkNote: 'ab iOS 18.5',
+    whatHeading: 'Gut zu wissen',
+    what1: 'In der Beta ist die Vollversion kostenlos, im App Store kaufst du sie neu.',
+    what2: 'Jede Beta-Version läuft nach 90 Tagen ab; neue kommen über TestFlight.',
+    feedbackBefore: 'Rückmeldungen gern in TestFlight oder an',
+    feedbackAfter: ', am besten mit deinem Piano-Modell.',
     metaTitle: 'Stavewise: Noten lesen lernen am E-Piano (iPhone, iPad, Android)',
     metaDescription: 'Stavewise trainiert Notenlesen am E-Piano: Melodien mit beiden Händen, für iPhone, iPad und Android, per USB oder Bluetooth-MIDI. Kein Abo, offline.',
-    betaTitle: 'Offener Test und Beta | Stavewise',
-    betaDescription: 'Stavewise schon jetzt ausprobieren: auf Android im offenen Test bei Google Play, auf iPhone und iPad als Beta über TestFlight. Level 1 bis 9 sind frei.',
+    betaTitle: 'Vorab testen | Stavewise',
+    betaDescription: 'Stavewise vorab testen: auf Android im offenen Test in Google Play, auf iPhone und iPad als Beta über TestFlight. Level 1 bis 9 sind frei.',
     ogSubline: 'Am E-Piano · iPhone, iPad, Android',
+    iosNote: 'iPhone quer, iPad quer oder hochkant',
+    androidNote: 'Phone quer, Tablet quer oder hochkant',
+    cableUsbC: 'USB-B → USB-C',
+    cableLightning: 'USB-B → USB-A + Kamera-Adapter',
+    bothHeading: 'Stavewise vorab testen',
+    androidHeading: 'Stavewise für Android',
+    iosLead: 'Stavewise kommt in den App Store. Vorbestellen ist kostenlos.',
+    betaHeading: 'Schon jetzt testen',
+    betaLead: 'Die offene Beta läuft über TestFlight, Apples App für Vorabversionen.',
   },
   en: {
     appleNote: 'iPhone and iPad',
     pillApple: 'App Store',
     pillPlay: 'Google Play',
     pillPre: 'Pre-order on the App Store',
-    subline: 'Melodies with both hands, on your own digital piano. For iPhone, iPad and Android, via USB or Bluetooth MIDI.',
+    subline: 'Melodies with both hands, on your own digital piano, via USB or Bluetooth MIDI.',
     devicesLabel: 'Devices',
-    usbStep2: 'A USB-B to USB-C cable, or a USB-A cable with an adapter: OTG for Android, Apple’s camera adapter for an iPhone with Lightning. Charge-only cables don’t work.',
-    btStep2: 'Don’t pair it in your device’s settings, pair it in Stavewise.',
+    usbStep2: 'Use a matching data cable. Charge-only cables don’t work.',
+    btStep2: 'Connect in Stavewise, not in the Bluetooth settings.',
     waysGuide: 'Guide for Android',
-    fullText: 'The basics and levels 1 to 9 are free. The full version with all 65 levels and the sandbox is a one-time purchase on the App Store or Google Play: no subscription, no ads.',
-    pianoAnswer: 'If it has a “USB to Host” port or Bluetooth MIDI, very likely. For USB you may also need an adapter, depending on your device. An acoustic piano won’t work.',
-    costAnswer: 'Levels 1 to 9 are free, and so are statistics, streak and reminders. The full version is a one-time purchase on the App Store or Google Play and only counts in that store. No subscription, no ads.',
-    devicesAnswer: 'iPhone and iPad with iOS 18.5 or newer, Android phones and tablets with Android 12 or newer. You hold the phone in landscape, the tablet either way.',
+    fullText: 'The basics and levels 1 to 9 are free. You pay once for all 65 levels and the sandbox, on the App Store or Google Play. No subscription, no ads.',
+    pianoAnswer: 'Very likely, if it has “USB to Host” or Bluetooth MIDI. An acoustic piano won’t work.',
+    costAnswer: 'Levels 1 to 9 are free, and so are statistics, streak and reminders. The full version is a one-time purchase, no subscription. Buying it on the App Store doesn’t unlock it on Android, or the other way round.',
+    devicesAnswer: 'iPhone and iPad with iOS 18.5 or newer, Android phones and tablets with Android 12 or newer. You hold a phone in landscape, a tablet either way.',
     faqQuestion: 'Is there Stavewise for iPhone and iPad?',
-    faqAnswer: 'Yes, you can pre-order it on the App Store. It costs nothing, and you get a notification on release day.',
-    faqLink: 'Pre-order on the App Store',
-    ctaText: 'Stavewise trains sight-reading on your own digital piano: short melodies with both hands, on iPhone, iPad and Android, over USB or Bluetooth MIDI.',
+    faqAnswer: 'Yes, for pre-order on the App Store. It’s free, and you get a notification as soon as Stavewise is out.',
+    faqLink: 'Pre-order now',
+    ctaText: 'Melodies with both hands, on your own digital piano, via USB or Bluetooth MIDI.',
     trademark: 'Apple, the Apple logo, iPhone, iPad and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.',
-    footBeta: 'Early access and beta',
-    iosHeading: 'Beta for iPhone and iPad',
-    iosLead1: 'You can',
-    iosLeadLink: 'pre-order Stavewise for iPhone and iPad on the App Store',
-    iosLead2: '. Until it’s out, it runs as an open beta through TestFlight, Apple’s app for betas.',
+    footBeta: 'Early access',
+    iosHeading: 'Stavewise for iPhone and iPad',
     step1: 'Install TestFlight from the App Store.',
-    step2: 'Open the beta link on your iPhone or iPad.',
+    step2: 'On your iPhone or iPad, tap “Open in TestFlight”.',
     step3: 'Connect your piano, via USB or Bluetooth MIDI.',
-    linkButton: 'Open the beta link',
-    linkNote: 'iPhone and iPad · iOS 18.5 or newer',
-    whatHeading: 'What the beta means',
-    what1: 'The full version costs nothing in the beta; the purchase does not count for the App Store.',
-    what2: 'A beta build expires after 90 days; new ones arrive through TestFlight.',
+    linkButton: 'Open in TestFlight',
+    linkNote: 'iOS 18.5 or newer',
+    whatHeading: 'Good to know',
+    what1: 'The full version is free in the beta; on the App Store you buy it again.',
+    what2: 'Each beta version expires after 90 days; new ones arrive through TestFlight.',
     feedbackBefore: 'Feedback in TestFlight or to',
     feedbackAfter: ', ideally with your piano model.',
     metaTitle: 'Stavewise: Sight reading app for piano (iPhone, iPad, Android)',
     metaDescription: 'Stavewise trains sight reading on your digital piano: melodies with both hands, for iPhone, iPad and Android, via USB or Bluetooth MIDI. No subscription, offline.',
-    betaTitle: 'Early access and beta | Stavewise',
+    betaTitle: 'Early access | Stavewise',
     betaDescription: 'Try Stavewise now: on Android in early access on Google Play, on iPhone and iPad as a beta through TestFlight. Levels 1 to 9 are free.',
     ogSubline: 'Digital piano · iPhone, iPad, Android',
+    iosNote: 'iPhone in landscape, iPad either way',
+    androidNote: 'phone in landscape, tablet either way',
+    cableUsbC: 'USB-B → USB-C',
+    cableLightning: 'USB-B → USB-A + camera adapter',
+    bothHeading: 'Try Stavewise early',
+    androidHeading: 'Stavewise for Android',
+    iosLead: 'Stavewise is coming to the App Store. Pre-⁠ordering is free.',
+    betaHeading: 'Try it now',
+    betaLead: 'The open beta runs through TestFlight, Apple’s app for beta versions.',
   },
 };
 
@@ -524,12 +557,15 @@ const MARKERS = [
   'PLATZHALTER: Das Vorbestell-Badge ist nachgestellt (Maße des Originals, ohne Apple-Logo). Die Originaldatei liegt hinter Apples Lizenzvereinbarung; die Seite nutzt später die unveränderte Datei. Der deutsche Wortlaut auf dem Badge ist angenommen.',
   'Apples Regeln (Marketing Guidelines): App-Store-Badge zuerst in der Reihe, schwarz neben fremden Badges, mindestens 40 px hoch, ein Viertel der Höhe frei. Deshalb steht es vor dem Play-Badge.',
   'INVENTED: Pille im Kopf mit zwei kurzen Links „App Store“ und „Google Play“. Hohles Quadrat: zum Vorbestellen; gefülltes Quadrat: jetzt zu haben.',
-  'INVENTED: Notiz „iPhone und iPad“ unter dem Apple-Badge, als Gegenstück zu „Android · offener Test“. In Produktion fallen beide Notizen weg.',
-  'INVENTED: Kennzahl „Geräte“ mit zwei Zeilen, so hoch wie die Werte daneben.',
-  'INVENTED (über das Ticket hinaus): „Zwei Wege zum Klavier“ und „Passt mein Klavier?“ nannten nur Android (OTG, Android-Einstellungen). Der Link zur Anleitung sagt jetzt, dass sie für Android ist.',
-  'INVENTED: „der Kauf gilt nur in diesem Store“ unter „Was kostet Stavewise?“ (Kauf-Übertragung gibt es nicht).',
-  'INVENTED: Der Fuß-Link heißt „Offener Test und Beta“, weil der Weg zur iOS-Beta jetzt nur noch dort beginnt.',
-  'INVENTED: Der Ruf zur Handlung der Ratgeber verliert den Satz „Gerade läuft der offene Test“; die Notiz unter dem Play-Badge sagt es schon.',
+  'INVENTED (Runde 2): Dasselbe Quadrat steht vor den Notizen unter den Badges. In Produktion bleiben die Notizen als „iPhone und iPad“ und „Android“ (launch § 15.8 lässt sie wegfallen), weil die Unterzeile die Geräte nicht mehr nennt.',
+  'INVENTED (Runde 2): Kennzahlen „iOS“ und „Android“ nebeneinander. „Konto: keines“ steht nur noch in der Frage „Brauche ich ein Konto oder Internet?“.',
+  'INVENTED (über das Ticket hinaus): „Zwei Wege zum Klavier“ und „Passt mein Klavier?“ nannten nur Android. Runde 2: Die Kabel stehen als kleine Tabelle je Buchse statt im Satz; der OTG-Adapter steht nur noch im Ratgeber „Welches Kabel“.',
+  'INVENTED (Runde 2): „Ein Kauf im App Store gilt nicht für Android und umgekehrt“ unter „Was kostet Stavewise?“.',
+  'INVENTED (Runde 2): Fuß-Link und Seitentitel von /beta heißen „Vorab testen“ / „Early access“; das deckt den offenen Test und die iOS-Beta ab.',
+  'INVENTED (Runde 2): /beta trennt im iOS-Abschnitt Vorbestellung (Badge) und Beta („Schon jetzt testen“). Der Knopf heißt „In TestFlight öffnen“ statt „Beta-Link öffnen“, „Was die Beta heißt“ ist „Gut zu wissen“. Das ändert Texte der abgestimmten Beta-Zeichnung.',
+  'INVENTED (Runde 2): /beta hat einen gemeinsamen Titel „Stavewise vorab testen“ und darunter je einen Abschnitt für Android und für iPhone und iPad, beide mit „Gut zu wissen“. Der heutige Kopf ist als Option da.',
+  'INVENTED (Runde 2): Notizen und Links im Kopf stehen nicht mehr in Versalien; Apple verlangt die eigene Schreibweise von iPhone, iPad, iOS und App Store.',
+  'INVENTED (Runde 2): Der Ruf zur Handlung der Ratgeber sagt dasselbe wie die Unterzeile im Hero.',
   'INVENTED: Zustand „Suche und Vorschau“: Titel, Beschreibung, Zeile im Vorschaubild und ein neuer Eintrag MobileApplication in den strukturierten Daten. Die Ratgeber-Titel bleiben auf Android (Folgekarte iOS-Release).',
   'Offen für die Spec: „Vollversion kostenlos“ für Lehrer:innen geht auf iOS erst nach dem Erscheinen (Angebotscodes); der Text ist unverändert. Die Zielseiten der Meta-Anzeigen (/de/start/…) sind Kopien der Startseite und bekämen das Apple-Badge mit.',
   'INVENTED (Platzhalter, nicht Teil des Tickets): Android in Produktion. /beta mit Kopf „Beta / Stavewise vorab testen“, Fuß-Link „Beta“.',
@@ -949,16 +985,17 @@ const STATES = [
 const CONTROL_DEFS = [
   { group:'Jede Seite', key:'pill', label:'Pille im Kopf', options:[ ['two','App Store und Google Play'], ['pre','ein Link: Im App Store vorbestellen'], ['play','nur Google Play (wie heute)'] ] },
   { group:'Startseite', key:'notes', label:'Notizen unter den Badges', options:[ ['both','unter beiden'], ['play','nur unter dem Play-Badge'] ] },
-  { group:'Startseite', key:'readout', label:'Kennzahl', options:[ ['pair','eine Zelle, zwei Systeme'], ['five','fünf Zellen'], ['swap','iOS statt „Konto“'] ] },
+  { group:'Startseite', key:'readout', label:'Kennzahl', options:[ ['swap','iOS und Android, ohne Konto'], ['pair','eine Zelle, zwei Systeme'], ['five','fünf Zellen'] ] },
   { group:'Ratgeber', key:'guide', label:'Ruf zur Handlung', options:[ ['same','beide Badges'], ['play','nur das Play-Badge'] ] },
-  { group:'/beta', key:'betaStore', label:'Vorbestellung im iOS-Abschnitt', options:[ ['link','Link im Satz'], ['badge','Apple-Badge'], ['none','nur erwähnt'] ] },
+  { group:'/beta', key:'betaStore', label:'Vorbestellung im iOS-Abschnitt', options:[ ['badge','Apple-Badge'], ['link','Textlink'], ['none','nur erwähnt'] ] },
+  { group:'/beta', key:'betaHead', label:'Kopf der Seite (offener Test)', options:[ ['both','gemeinsamer Titel für beide Systeme'], ['android','Stavewise ist im offenen Test (wie heute)'] ] },
 ];
 
 const PRESETS = {
-  'Stand Runde 1': { ...DEFAULTS },
+  'Stand Runde 2': { ...DEFAULTS },
   'Kopf wie heute': { ...DEFAULTS, pill:'play' },
-  'Vorbestellung laut': { ...DEFAULTS, pill:'pre', betaStore:'badge' },
-  'Fünf Kennzahlen': { ...DEFAULTS, readout:'five' },
+  '/beta-Kopf wie heute': { ...DEFAULTS, betaHead:'android' },
+  'Kennzahlen mit Konto': { ...DEFAULTS, readout:'five' },
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -1016,8 +1053,8 @@ const APPLE = { de: ['Vorbestellen im', 'App Store'], en: ['Pre-order on the', '
 const appleBadge = () => `<a class="apple-badge" href="#"><i></i><span><small>${APPLE[view.lang][0]}</small><b>${APPLE[view.lang][1]}</b></span></a>`;
 function stores(st, withApple = true) {
   const open = st.android === 'open';
-  const appleNote = open && state.notes === 'both' ? `<span class="cta-note">${E('appleNote')}</span>` : '';
-  const playNote = open ? `<span class="cta-note">${esc(PLAY[view.lang].note)}</span>` : '';
+  const appleNote = state.notes === 'both' ? `<span class="cta-note"><span class="led pre"></span>${E('appleNote')}</span>` : '';
+  const playNote = open || state.notes === 'both' ? `<span class="cta-note"><span class="led"></span>${open ? esc(PLAY[view.lang].note) : 'Android'}</span>` : '';
   return `<div class="stores">${withApple ? `<div class="store">${appleBadge()}${appleNote}</div>` : ''}<div class="store">${playBadge()}${playNote}</div></div>`;
 }
 
@@ -1050,16 +1087,17 @@ function homePage(st) {
   const hero = `<section class="wrap hero" data-sec="hero"><div class="hero-lead"><h1>${esc(lead)}<em>${esc(t.headingItalic)}</em></h1><div class="hero-side"><p>${E('subline')}</p>${stores(st)}</div></div><div class="hero-score">${SCORE}</div></section>`;
 
   // Readouts: the cell "Android 12+" becomes one cell for both systems (or one of the options).
-  const cell = (label, well, note, cls = '') => `<div class="readout"><span class="label">${label}</span><span class="well${cls}">${well}</span><small>${esc(note)}</small></div>`;
-  const R = t.readouts.map(r => cell(esc(r.label), esc(r.value), r.note, r.spelled ? ' word' : ''));
-  const ios = cell('iPhone, iPad', '18.5+', t.readouts[2].note), android = R[2];
-  const cells = state.readout === 'pair' ? [R[0], R[1], cell(E('devicesLabel'), '<span>iOS 18.5+</span><span>Android 12+</span>', t.readouts[2].note, ' pair'), R[3]]
+  const cell = (label, well, note, cls = '') => `<div class="readout"><span class="label${label === 'iOS' ? ' as-is' : ''}">${label}</span><span class="well${cls}">${well}</span><small>${note}</small></div>`;
+  const R = t.readouts.map(r => cell(esc(r.label), esc(r.value), esc(r.note), r.spelled ? ' word' : ''));
+  const ios = cell('iOS', '18.5+', E('iosNote')), android = cell('Android', '12+', E('androidNote'));
+  const cells = state.readout === 'pair' ? [R[0], R[1], cell(E('devicesLabel'), '<span>iOS 18.5+</span><span>Android 12+</span>', E('androidNote'), ' pair'), R[3]]
     : state.readout === 'five' ? [R[0], R[1], ios, android, R[3]] : [R[0], R[1], ios, android];
   const readouts = `<section class="wrap" data-sec="readouts"><div class="readouts${state.readout === 'five' ? ' five' : ''}">${cells.join('')}</div></section>`;
   const sheet = section(t.sheetTitle, `<div class="sheet-box"><table class="sheet"><tbody>${t.sheet.map(([what, answer]) => `<tr><th scope="row">${esc(what)}</th><td>${esc(answer)}</td></tr>`).join('')}</tbody></table></div>`);
   const captions = [t.shotCaptions.basics, t.shotCaptions.exercise, t.shotCaptions.statistics];
   const shots = section(t.shotsTitle, `<div class="shots">${captions.map((c, i) => `<figure><div class="panel"><div class="zz-shot">Screenshot ${i + 1}</div></div><figcaption><span class="num">${i + 1}</span> <span class="line">${esc(c)}</span></figcaption></figure>`).join('')}</div>`);
-  const ways = section(t.waysTitle, `<div class="ways">${t.ways.map((w, wi) => `<div class="card"><h3>${esc(w.title)} <span class="tag">${esc(w.tag)}</span></h3><ol>${w.steps.map((s, i) => `<li><span>${i === 1 ? E(wi === 0 ? 'usbStep2' : 'btStep2') : esc(s)}</span></li>`).join('')}</ol><a class="card-foot" href="#">${E('waysGuide')} <span aria-hidden="true">→</span></a></div>`).join('')}</div>
+  const cables = `<dl class="cables"><dt>USB-C</dt><dd>${E('cableUsbC')}</dd><dt>Lightning</dt><dd>${E('cableLightning')}</dd></dl>`;
+  const ways = section(t.waysTitle, `<div class="ways">${t.ways.map((w, wi) => `<div class="card"><h3>${esc(w.title)} <span class="tag">${esc(w.tag)}</span></h3><ol>${w.steps.map((s, i) => `<li><div>${i === 1 ? E(wi === 0 ? 'usbStep2' : 'btStep2') + (wi === 0 ? cables : '') : esc(s.replace(/([Tt]yp[e]?) B/, '$1 B'))}</div></li>`).join('')}</ol><a class="card-foot" href="#">${E('waysGuide')} <span aria-hidden="true">→</span></a></div>`).join('')}</div>
     <div class="split"><div class="card price"><span class="label">${esc(t.fullLabel)}</span><span class="well">${esc(t.fullWell)}</span><p>${E('fullText')}</p></div><div class="card"><span class="label">${esc(t.teacherLabel)}</span><h3>${esc(t.teacherTitle)}</h3><p>${esc(t.teacherBefore)} ${mail()}${esc(t.teacherAfter)}</p></div></div>`, 'ways');
 
   // Questions: four answers change (piano, cost, devices, iPhone); "Was heißt Early Access?" goes away at production.
@@ -1080,21 +1118,23 @@ function homePage(st) {
 // ---------------------------------------------------------------------------------------------
 // /beta (BetaContent.astro) with the iOS section
 // ---------------------------------------------------------------------------------------------
-// As drawn for the beta (3816bf9); new is the first sentence, which points to the pre-order.
+// Round 2: two parts, first the pre-order with Apple's badge, then the beta with its own heading. Steps,
+// button and points are those of the beta (3816bf9) with tighter wording.
 function iosSection() {
-  const link = state.betaStore === 'link' ? `<a href="#">${E('iosLeadLink')}</a>` : E('iosLeadLink');
-  const lead = `<p>${E('iosLead1')} ${link}${E('iosLead2')}</p>${state.betaStore === 'badge' ? `<div class="btn-row">${appleBadge()}</div>` : ''}`;
+  const order = state.betaStore === 'badge' ? `<div class="btn-row">${appleBadge()}</div>` : state.betaStore === 'link' ? `<p><a href="#">${E('faqLink')}</a></p>` : '';
   const steps = `<ol><li>${E('step1')}</li><li>${E('step2')}</li><li>${E('step3')}</li></ol>`;
   const button = `<div class="btn-row"><a class="btn btn-main plain" href="#">${E('linkButton')}</a><span class="cta-note">${E('linkNote')}</span></div>`;
   const what = `<h3>${E('whatHeading')}</h3><ul><li>${E('what1')}</li><li>${E('what2')}</li><li>${E('feedbackBefore')} ${mail()}${E('feedbackAfter')}</li></ul>`;
-  return `<h2 id="ios" data-sec="ios">${E('iosHeading')}</h2>${lead}${steps}${button}${what}`;
+  return `<h2 id="ios" data-sec="ios">${E('iosHeading')}</h2><p>${E('iosLead')}</p>${order}<h3>${E('betaHeading')}</h3><p>${E('betaLead')}</p>${steps}${button}${what}`;
 }
 
 function betaPage(st) {
   const t = BETA[view.lang], F = FUTURE[view.lang];
   const head = st.android === 'open'
-    ? `<span class="label">${esc(t.label)}</span><h1>${esc(t.heading)}</h1><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h2>${esc(t.whatHeading)}</h2><ul>${t.what.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p>${esc(t.feedbackBefore)} ${mail()}${esc(t.feedbackAfter)}</p>`
-    : `<span class="label">${esc(F.prodLabel)}</span><h1>${esc(F.prodHeading)}</h1>`;
+    ? (state.betaHead === 'both'
+      ? `<h1>${E('bothHeading')}</h1><h2>${E('androidHeading')}</h2><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h3>${E('whatHeading')}</h3><ul>`
+      : `<span class="label">${esc(t.label)}</span><h1>${esc(t.heading)}</h1><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h2>${esc(t.whatHeading)}</h2><ul>`) + `${t.what.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p>${esc(t.feedbackBefore)} ${mail()}${esc(t.feedbackAfter)}</p>`
+    : `${state.betaHead === 'both' ? '' : `<span class="label">${esc(F.prodLabel)}</span>`}<h1>${esc(F.prodHeading)}</h1>`;
   const team = `<h2>${esc(t.teamHeading)}</h2><div class="box beta-form"><p>${esc(t.team)}</p><div class="btn-row"><a class="btn btn-main plain" href="#">${esc(t.formButton)}</a></div><p class="note">${esc(t.privacyBefore)}<a href="#">${esc(t.privacyLink)}</a>${esc(t.privacyAfter)}</p></div>`;
   return `<div class="doc">${head}${iosSection()}${team}</div>`;
 }
@@ -1151,7 +1191,7 @@ function bindEditing() {
     el.addEventListener('blur', e => {
       const v = el.textContent.replace(/ /g, ' ').trim();
       // An untouched text must not re-render: the click that moved the focus would land on a removed node.
-      if (v === T(el.dataset.k)) return;
+      if (v === T(el.dataset.k).replace(/\u00a0/g, ' ')) return;
       if (v) copy[view.lang][el.dataset.k] = v;
       const next = e.relatedTarget && e.relatedTarget.dataset ? e.relatedTarget.dataset.k : null;
       updateAll();
