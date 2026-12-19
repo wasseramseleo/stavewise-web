@@ -357,14 +357,10 @@ img { display: block; height: auto; max-width: 100%; }
    than to the next one; the card keeps Apple's clear space above the badges. */
 .stores { row-gap: 24px; }
 .guide .cta .stores { margin-block: 8px 6px; }
-/* STAND-IN for Apple's pre-order badge, not a design: the box of the original (120.66 x 41, so 141px
-   wide at 48px height), black with the grey rim, without the Apple logo. The site uses Apple's file,
-   unchanged. Apple: black beside other stores' badges, first in the lineup, a quarter of the height clear. */
-.apple-badge { display: inline-flex; align-items: center; gap: 7px; width: 141px; height: 48px; padding: 0 8px 0 9px; border: 1px solid #A6A6A6; border-radius: 7px; background: #000; color: #FFF; text-decoration: none; font-family: system-ui, sans-serif; }
-.apple-badge i { flex: none; width: 22px; height: 26px; border: 1px dashed #8A8A8A; border-radius: 7px; }
-.apple-badge span { display: grid; gap: 1px; white-space: nowrap; }
-.apple-badge small { font-size: 10px; line-height: 1.1; }
-.apple-badge b { font-size: 19px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+/* Apple's pre-order badge, original artwork, unchanged (120.66 x 41). Apple: black beside other stores'
+   badges, first in the lineup, a quarter of the height clear. */
+.apple-badge { display: inline-flex; }
+.apple-badge img { display: block; width: auto; height: 48px; }
 /* INVENTED: two short store links in the header; a hollow LED for the pre-order, a filled one for what can be installed now. */
 .pills { display: flex; align-items: center; gap: 28px; }
 .led.pre { background: none; box-shadow: inset 0 0 0 2px var(--success); }
@@ -618,7 +614,7 @@ const FUTURE = {
 
 // Markers the agent names to Leo (bildschirm-zeichnen.md → Vorlage).
 const MARKERS = [
-  'PLATZHALTER: Das Vorbestell-Badge ist nachgestellt (Maße des Originals, ohne Apple-Logo). Die Originaldatei liegt hinter Apples Lizenzvereinbarung; die Seite nutzt später die unveränderte Datei. Der deutsche Wortlaut auf dem Badge ist angenommen.',
+  'Das Vorbestell-Badge ist Apples Originaldatei, unverändert (Lizenz am 19.12.2026 bestätigt). Am Tag der Veröffentlichung ersetzt es das Download-Badge.',
   'Apples Regeln (Marketing Guidelines): App-Store-Badge zuerst in der Reihe, schwarz neben fremden Badges, mindestens 40 px hoch, ein Viertel der Höhe frei. Deshalb steht es vor dem Play-Badge.',
   'INVENTED: Pille im Kopf mit zwei kurzen Links „App Store“ und „Google Play“. Hohles Quadrat: zum Vorbestellen; gefülltes Quadrat: jetzt zu haben.',
   'INVENTED (Runde 2): Dasselbe Quadrat steht vor den Notizen unter den Badges. In Produktion bleiben die Notizen als „iPhone und iPad“ und „Android“ (launch § 15.8 lässt sie wegfallen), weil die Unterzeile die Geräte nicht nennt.',
@@ -1112,10 +1108,13 @@ function header(st) {
   return `<header class="wrap bar"><a class="home-link" href="#">${WORDMARK}</a>${right}</header>`;
 }
 
-// The Play badge (PlayBadge.astro, play.ts) and, before it, Apple's pre-order badge (stand-in).
+// The Play badge (PlayBadge.astro, play.ts) and, before it, Apple's pre-order badge.
 const playBadge = () => `<a class="play-badge" href="#"><img src="${BADGE[view.lang]}" alt="${esc(PLAY[view.lang].badgeAlt)}" width="162" height="48"></a>`;
-const APPLE = { de: ['Vorbestellen im', 'App Store'], en: ['Pre-order on the', 'App Store'] };
-const appleBadge = () => `<a class="apple-badge" href="#"><i></i><span><small>${APPLE[view.lang][0]}</small><b>${APPLE[view.lang][1]}</b></span></a>`;
+const APPLE = {
+  de: ['data:image/svg+xml;base64,__B64:docs/drawing/website-preorder/app-store-preorder-de.svg__', 'Vorbestellen im App Store'],
+  en: ['data:image/svg+xml;base64,__B64:docs/drawing/website-preorder/app-store-preorder-en.svg__', 'Pre-order on the App Store'],
+};
+const appleBadge = () => `<a class="apple-badge" href="#"><img src="${APPLE[view.lang][0]}" alt="${APPLE[view.lang][1]}" width="141" height="48"></a>`;
 function stores(st, withApple = true) {
   const open = st.android === 'open';
   const appleNote = state.notes === 'both' ? `<span class="cta-note"><span class="led pre"></span>${E('appleNote')}</span>` : '';
