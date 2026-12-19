@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { documentOf } from './dist';
 
-// Privacy policy (#598): the drafts of #542 and Spec 51 (#1406) verbatim, anchors
-// fixed for app and /beta.
+// Privacy policy (#598): the drafts of #542 and Spec 51 (stavewise#1406) verbatim,
+// anchors fixed for app and /beta.
 
 /** Text of the page body with whitespace collapsed, as a reader sees it. */
 function textOf(doc: Document): string {
-  return (doc.body.textContent ?? '').replace(/\s+/g, ' ');
+  return plain(doc.body);
+}
+
+/** Text of an element, whitespace collapsed. */
+function plain(element: Element | null): string {
+  return (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
 
 /** Node.DOCUMENT_POSITION_FOLLOWING; the suite runs in node, where `Node` is no global. */
@@ -66,11 +71,6 @@ function partBItems(doc: Document): Element[] {
   return itemsBetween(doc, 'website', 'rechte');
 }
 
-/** Text of an element, whitespace collapsed. */
-function plain(element: Element | null): string {
-  return (element?.textContent ?? '').replace(/\s+/g, ' ').trim();
-}
-
 /** Text of the element that directly follows a heading. */
 function bodyOf(heading: Element): string {
   return plain(heading.nextElementSibling);
@@ -87,13 +87,13 @@ function paragraphsOf(heading: Element): Element[] {
   return paragraphs;
 }
 
-// Part A for Android, iPhone and iPad (stavewise#1407, Spec 51): `ios` holds the
-// iOS paragraph of each item that has one per platform, by item number.
+// Part A for Android, iPhone and iPad (stavewise#1407, Spec 51): the items
+// in `iosParagraphs`, by number, have one paragraph per platform.
 describe.each([
   {
     path: '/de/privacy',
-    android: 'Auf Android',
-    iphone: 'Auf iPhone und iPad',
+    androidStart: 'Auf Android',
+    iosStart: 'Auf iPhone und iPad',
     headings: [
       '1. Was auf deinem Gerät gespeichert wird',
       '2. Bluetooth und USB',
@@ -104,14 +104,14 @@ describe.each([
       '7. Absturzberichte',
       '8. Support und Diagnose',
     ],
-    ios: {
+    iosParagraphs: {
       2: 'Auf iPhone und iPad fragt iOS, ob die App Bluetooth verwenden darf. Für ein Klavier am USB-Kabel braucht die App keine Erlaubnis.',
       3: 'Auf iPhone und iPad fragt iOS, ob die App Mitteilungen senden darf. Die App plant bis zu 14 Erinnerungen im Voraus. Du schaltest sie in der App oder in den Einstellungen unter „Mitteilungen“ wieder ab.',
       4: 'Auf iPhone und iPad sind die Daten der App (Übungsstand und Einstellungen) Teil deines iCloud-Backups oder des Backups auf deinem Computer, wenn du eines nutzt. Wir haben keinen Zugriff darauf. Den Kaufstatus nimmt die App vom Backup aus, ihn liefert der App Store neu. Verantwortlich dafür ist Apple; es gilt die Datenschutzrichtlinie von Apple (apple.com/de/legal/privacy).',
       5: 'Auf iPhone und iPad kaufst du die Vollversion im App Store. Verkäuferin in der EU ist Apple Distribution International Ltd. Zahlungsdaten gibst du nur bei Apple ein, die App sieht sie nicht. Der App Store teilt der App mit, ob du die Vollversion besitzt; die App speichert das auf deinem Gerät. Von Apple bekommen wir nur zusammengefasste Verkaufsberichte, etwa wie oft die Vollversion an einem Tag in einem Land gekauft wurde, ohne Angaben zu dir.',
       6: 'Auf iPhone und iPad kann die App nach einigen Übungen einmal den Bewertungsdialog von Apple aufrufen; ob er erscheint, entscheidet iOS. Sterne und Text gehen direkt an Apple und erscheinen im App Store; die App sieht sie nicht. Es gelten die Bedingungen von Apple.',
       7: 'Auf iPhone und iPad bekommen wir Absturzberichte nur über Apple und nur, wenn unter Einstellungen › Datenschutz & Sicherheit › Analyse & Verbesserungen „Mit App-Entwicklern teilen“ eingeschaltet ist: Gerätemodell, iOS-Version, App-Version und die Stelle im Code, ohne deinen Namen oder deinen Apple Account. Das ist Apples Verarbeitung; du steuerst sie dort. Der eigene Eintrag der App zum letzten Absturz bleibt auf deinem Gerät; wir sehen ihn nur, wenn du uns die Diagnose selbst schickst (Punkt 8).',
-    } as Record<number, string>,
+    },
     sentences: [
       'Diese Erklärung gilt für die App Stavewise auf Android, iPhone und iPad (Teil A) und die Website stavewise.app (Teil B).',
       'Daten fließen nur über Dienste von Google oder Apple, die du selbst nutzt (Kauf, Bewertung, Sicherung, Absturzberichte), und wenn du uns schreibst.',
@@ -125,8 +125,8 @@ describe.each([
   },
   {
     path: '/en/privacy',
-    android: 'On Android',
-    iphone: 'On iPhone and iPad',
+    androidStart: 'On Android',
+    iosStart: 'On iPhone and iPad',
     headings: [
       '1. What is stored on your device',
       '2. Bluetooth and USB',
@@ -137,14 +137,14 @@ describe.each([
       '7. Crash reports',
       '8. Support and diagnostics',
     ],
-    ios: {
+    iosParagraphs: {
       2: 'On iPhone and iPad, iOS asks whether the app may use Bluetooth. For a piano on a USB cable, the app needs no permission.',
       3: 'On iPhone and iPad, iOS asks whether the app may send notifications. The app schedules up to 14 reminders ahead. You turn them off in the app or in Settings under "Notifications".',
       4: "On iPhone and iPad, the app's data (practice progress and settings) is part of your iCloud backup or of the backup on your computer, if you use one. We have no access to it. The app excludes the purchase status from the backup; the App Store provides it again. Apple is responsible for it; Apple's privacy policy applies (apple.com/legal/privacy).",
       5: "On iPhone and iPad, you buy the full version in the App Store. The seller in the EU is Apple Distribution International Ltd. You enter payment details only with Apple; the app doesn't see them. The App Store tells the app whether you own the full version; the app stores this on your device. From Apple we only receive aggregated sales reports, such as how often the full version was bought in a country on a given day, without any details about you.",
       6: "On iPhone and iPad, the app may request Apple's rating dialog once after some practice; iOS decides whether it appears. Stars and text go straight to Apple and appear in the App Store; the app doesn't see them. Apple's terms apply.",
       7: 'On iPhone and iPad, we receive crash reports only through Apple and only if "Share With App Developers" is turned on under Settings > Privacy & Security > Analytics & Improvements: device model, iOS version, app version and the place in the code, without your name or your Apple Account. This is Apple\'s processing; you control it there. The app\'s own record of the last crash stays on your device; we only see it if you send us the diagnostics yourself (item 8).',
-    } as Record<number, string>,
+    },
     sentences: [
       'This policy covers the Stavewise app on Android, iPhone and iPad (Part A) and the website stavewise.app (Part B).',
       'Data only flows through Google or Apple services you use yourself (purchase, rating, backup, crash reports), and when you write to us.',
@@ -156,23 +156,23 @@ describe.each([
       ['apple.com/legal/privacy', 'https://www.apple.com/legal/privacy/'],
     ],
   },
-])('$path, Part A (Android, iPhone and iPad)', ({ path, android, iphone, headings, ios, sentences, links }) => {
-  const item = (number: number) => partAItems(documentOf(path))[number - 1]!;
+])('$path, Part A (Android, iPhone and iPad)', ({ path, androidStart, iosStart, headings, iosParagraphs, sentences, links }) => {
+  const item = (number: string | number) => partAItems(documentOf(path))[Number(number) - 1]!;
 
   it('lists the Part A items without a platform in the headings', () => {
     expect(partAItems(documentOf(path)).map(plain)).toEqual(headings);
   });
 
-  it.each([2, 3, 4, 5, 6, 7])('item %i has one Android paragraph, then one for iPhone and iPad', (number) => {
+  it.each(Object.keys(iosParagraphs))('item %s has one Android paragraph, then one for iPhone and iPad', (number) => {
     const starts = paragraphsOf(item(number))
       .map(plain)
-      .map((text) => [android, iphone].find((platform) => text.startsWith(platform)))
+      .map((text) => [androidStart, iosStart].find((platform) => text.startsWith(platform)))
       .filter(Boolean);
-    expect(starts).toEqual([android, iphone]);
+    expect(starts).toEqual([androidStart, iosStart]);
   });
 
-  it.each([2, 3, 4, 5, 6, 7])('item %i gives the iPhone and iPad paragraph verbatim as its last', (number) => {
-    expect(plain(paragraphsOf(item(number)).at(-1) ?? null)).toBe(ios[number]);
+  it.each(Object.entries(iosParagraphs))('item %s gives the iPhone and iPad paragraph verbatim as its last', (number, paragraph) => {
+    expect(plain(paragraphsOf(item(number)).at(-1) ?? null)).toBe(paragraph);
   });
 
   it.each(sentences)('contains „%s“', (sentence) => {
