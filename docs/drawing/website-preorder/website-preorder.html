@@ -379,8 +379,10 @@ img { display: block; height: auto; max-width: 100%; }
 .store .cta-note { display: inline-flex; align-items: center; gap: 8px; }
 .home .readout .label.as-is { text-transform: none; font-size: 12px; line-height: 14px; letter-spacing: 0.06em; }
 @container screen (max-width: 440px) { .stores { column-gap: 12px; } .store .cta-note { font-size: 11px; gap: 7px; } .play-link { font-size: 12px; letter-spacing: 0; } }
+/* "einmal zahlen" stays on one line down to 360px. */
+@container screen (max-width: 380px) { .home .price .well { font-size: 48px; } }
 /* No single words on the last line. */
-.home .readout small { text-wrap: balance; }
+.home .hero-side p, .foot .guides li { text-wrap: balance; }
 .home .ways li, .home .card p, .home details p, .doc li, .doc p { text-wrap: pretty; }
 /* INVENTED (round 2): which cable for which socket, as two mono rows instead of a sentence. */
 .home .cables { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 10px 0 4px; font: 500 12px/1.4 var(--mono); border-bottom: 1px solid var(--outline); }
@@ -436,7 +438,7 @@ img { display: block; height: auto; max-width: 100%; }
 // ---------------------------------------------------------------------------------------------
 // Round and current state. DEFAULTS and COPY_DEFAULTS are the agreed state after each round.
 // ---------------------------------------------------------------------------------------------
-const ROUND = 2;
+const ROUND = 3;
 const SCREEN_NAME = 'Website zur Vorbestellung (drawing/website-preorder)';
 
 const DEFAULTS = {
@@ -456,92 +458,154 @@ const COPY_DEFAULTS = {
     pillApple: 'App Store',
     pillPlay: 'Google Play',
     pillPre: 'Im App Store vorbestellen',
-    subline: 'Melodien mit beiden Händen, an deinem E-⁠Piano, per USB oder Bluetooth-⁠MIDI.',
+    subline: 'Melodien für beide Hände, direkt an deinem E-⁠Piano.',
     devicesLabel: 'Geräte',
-    usbStep2: 'Ein passendes Datenkabel nehmen. Reine Ladekabel gehen nicht.',
-    btStep2: 'In Stavewise verbinden, nicht in den Bluetooth-Einstellungen.',
     waysGuide: 'Anleitung für Android',
-    fullText: 'Grundlagen und Level 1 bis 9 sind frei. Für alle 65 Level und den Sandkasten zahlst du einmal, im App Store oder in Google Play. Kein Abo, keine Werbung.',
-    pianoAnswer: 'Sehr wahrscheinlich, wenn es „USB to Host“ oder Bluetooth-MIDI hat. Ein akustisches Klavier geht nicht.',
-    costAnswer: 'Level 1 bis 9 sind kostenlos, ebenso Statistik, Streak und Erinnerung. Die Vollversion kaufst du einmal, ohne Abo. Ein Kauf im App Store gilt nicht für Android und umgekehrt.',
-    devicesAnswer: 'iPhone und iPad ab iOS 18.5, Android-Phones und -Tablets ab Android 12. Phones hältst du quer, Tablets quer oder hochkant.',
+    fullText: 'Alle 65 Level und der Sandkasten. Kein Abo, keine Werbung.',
+    pianoAnswer: 'Sehr wahrscheinlich, wenn es „USB to Host“ oder Bluetooth-MIDI hat. Akustische Klaviere gehen nicht.',
+    costAnswer: 'Grundlagen und Level 1 bis 9 sind kostenlos. Die Vollversion kaufst du einmal. Ein Kauf im App Store gilt nicht für Android und umgekehrt.',
+    devicesAnswer: 'iPhone und iPad ab iOS 18.5, Android ab Version 12. Handys hältst du quer, Tablets quer oder hochkant.',
     faqQuestion: 'Gibt es Stavewise für iPhone und iPad?',
-    faqAnswer: 'Ja, zum Vorbestellen im App Store. Das ist kostenlos, und sobald Stavewise erscheint, bekommst du eine Mitteilung.',
+    faqAnswer: 'Ja, du kannst es im App Store vorbestellen. Sobald es erscheint, bekommst du eine Mitteilung.',
     faqLink: 'Jetzt vorbestellen',
-    ctaText: 'Melodien mit beiden Händen, an deinem E-Piano, per USB oder Bluetooth-MIDI.',
+    ctaText: 'Melodien für beide Hände, direkt an deinem E-Piano.',
     trademark: 'Apple, das Apple-Logo, iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und anderen Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
     footBeta: 'Vorab testen',
     iosHeading: 'Stavewise für iPhone und iPad',
     step1: 'TestFlight aus dem App Store laden.',
     step2: 'Auf dem iPhone oder iPad „In TestFlight öffnen“ antippen.',
-    step3: 'Klavier per USB oder Bluetooth-⁠MIDI verbinden.',
     linkButton: 'In TestFlight öffnen',
     linkNote: 'ab iOS 18.5',
     whatHeading: 'Gut zu wissen',
-    what1: 'In der Beta ist die Vollversion kostenlos, im App Store kaufst du sie neu.',
-    what2: 'Jede Beta-Version läuft nach 90 Tagen ab; neue kommen über TestFlight.',
+    what1: 'Die Vollversion ist kostenlos, gilt aber nur in der Beta.',
+    what2: 'Jede Version läuft nach 90 Tagen ab, neue kommen über TestFlight.',
     feedbackBefore: 'Rückmeldungen gern in TestFlight oder an',
     feedbackAfter: ', am besten mit deinem Piano-Modell.',
     metaTitle: 'Stavewise: Noten lesen lernen am E-Piano (iPhone, iPad, Android)',
-    metaDescription: 'Stavewise trainiert Notenlesen am E-Piano: Melodien mit beiden Händen, für iPhone, iPad und Android, per USB oder Bluetooth-MIDI. Kein Abo, offline.',
+    metaDescription: 'Lerne Noten lesen an deinem E-Piano, mit Melodien für beide Hände. Für iPhone, iPad und Android, per USB oder Bluetooth-MIDI. Offline und ohne Abo.',
     betaTitle: 'Vorab testen | Stavewise',
-    betaDescription: 'Stavewise vorab testen: auf Android im offenen Test in Google Play, auf iPhone und iPad als Beta über TestFlight. Level 1 bis 9 sind frei.',
+    betaDescription: 'Stavewise vorab testen: auf Android über Google Play, auf iPhone und iPad über TestFlight. Level 1 bis 9 sind kostenlos.',
     ogSubline: 'Am E-Piano · iPhone, iPad, Android',
-    iosNote: 'iPhone quer, iPad quer oder hochkant',
-    androidNote: 'Phone quer, Tablet quer oder hochkant',
     cableUsbC: 'USB-B → USB-C',
     cableLightning: 'USB-B → USB-A + Kamera-Adapter',
     bothHeading: 'Stavewise vorab testen',
     androidHeading: 'Stavewise für Android',
-    iosLead: 'Stavewise kommt in den App Store. Vorbestellen ist kostenlos.',
+    iosLead: 'Stavewise kommt in den App Store.',
     betaHeading: 'Schon jetzt testen',
     betaLead: 'Die offene Beta läuft über TestFlight, Apples App für Vorabversionen.',
+    levelLabel: 'Level',
+    freeLabel: 'Kostenlos',
+    sheetTitle: 'Auf einen Blick',
+    row1: 'Vorwissen',
+    val1: 'keines',
+    row2: 'Konto',
+    val2: 'keines, läuft offline',
+    row3: 'Bezahlen',
+    val3: 'einmal, kein Abo',
+    row4: 'Notennamen',
+    val4: 'deutsch, mit H und B',
+    shot1: 'Von den Tasten zu den ersten Noten.',
+    shot2: 'Richtige Noten werden grün.',
+    shot3: 'Deine Lösezeit, Übung für Übung.',
+    waysTitle: 'Klavier verbinden',
+    usbTitle: 'Per USB',
+    btTitle: 'Per Bluetooth-MIDI',
+    usb1: 'Datenkabel in die Buchse „USB to Host“ stecken.',
+    usb2: 'Klavier einschalten, fertig.',
+    bt1: 'Bluetooth am Klavier einschalten.',
+    bt2: 'Klavier in Stavewise auswählen, nicht in den Bluetooth-Einstellungen.',
+    fullWell: 'einmal zahlen',
+    teacherBefore: 'Schreib an',
+    teacherAfter: ', dann bekommst du einen Code.',
+    beginnerAnswer: 'Ja. In sieben kurzen Einheiten lernst du die Tasten und deine ersten Noten. Danach geht es mit Level 1 weiter.',
+    accountAnswer: 'Nein. Stavewise läuft offline und schickt nichts an uns.',
+    earlyAnswer: 'Stavewise ist in Google Play noch im offenen Test. Installieren kannst du es ganz normal, und was du kaufst, bleibt dir.',
+    earlyLink: 'Mehr zum offenen Test',
+    androidLead: 'Stavewise ist in Google Play im offenen Test. Du installierst es wie jede andere App.',
+    android1: 'Was du kaufst, bleibt dir auch nach dem Start.',
+    android2: 'Bewertungen sehen bis zum Start nur wir.',
+    androidFeedback: 'Rückmeldungen gern an',
+    androidFeedbackAfter: ', am besten mit deinem Piano-Modell.',
+    teamText: 'Für Android suchen wir Tester:innen mit möglichst verschiedenen Pianos. Du übst etwa eine halbe Stunde, füllst einen Fragebogen aus und bekommst dafür die Vollversion.',
+    teamButton: 'Jetzt bewerben',
+    teamPrivacy: 'Das Formular läuft über Microsoft Forms. Mehr dazu:',
   },
   en: {
     appleNote: 'iPhone and iPad',
     pillApple: 'App Store',
     pillPlay: 'Google Play',
     pillPre: 'Pre-order on the App Store',
-    subline: 'Melodies with both hands, on your own digital piano, via USB or Bluetooth MIDI.',
+    subline: 'Melodies for both hands, on your own digital piano.',
     devicesLabel: 'Devices',
-    usbStep2: 'Use a matching data cable. Charge-only cables don’t work.',
-    btStep2: 'Connect in Stavewise, not in the Bluetooth settings.',
     waysGuide: 'Guide for Android',
-    fullText: 'The basics and levels 1 to 9 are free. You pay once for all 65 levels and the sandbox, on the App Store or Google Play. No subscription, no ads.',
-    pianoAnswer: 'Very likely, if it has “USB to Host” or Bluetooth MIDI. An acoustic piano won’t work.',
-    costAnswer: 'Levels 1 to 9 are free, and so are statistics, streak and reminders. The full version is a one-time purchase, no subscription. Buying it on the App Store doesn’t unlock it on Android, or the other way round.',
-    devicesAnswer: 'iPhone and iPad with iOS 18.5 or newer, Android phones and tablets with Android 12 or newer. You hold a phone in landscape, a tablet either way.',
+    fullText: 'All 65 levels and the sandbox. No subscription, no ads.',
+    pianoAnswer: 'Very likely, if it has “USB to Host” or Bluetooth MIDI. Acoustic pianos won’t work.',
+    costAnswer: 'The basics and levels 1 to 9 are free. The full version is a one-time purchase. Buying it on the App Store doesn’t unlock it on Android, or the other way round.',
+    devicesAnswer: 'iPhone and iPad with iOS 18.5 or newer, Android 12 or newer. You hold phones in landscape, tablets either way.',
     faqQuestion: 'Is there Stavewise for iPhone and iPad?',
-    faqAnswer: 'Yes, for pre-order on the App Store. It’s free, and you get a notification as soon as Stavewise is out.',
+    faqAnswer: 'Yes, you can pre-order it on the App Store. You get a notification as soon as it’s out.',
     faqLink: 'Pre-order now',
-    ctaText: 'Melodies with both hands, on your own digital piano, via USB or Bluetooth MIDI.',
+    ctaText: 'Melodies for both hands, on your own digital piano.',
     trademark: 'Apple, the Apple logo, iPhone, iPad and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.',
     footBeta: 'Early access',
     iosHeading: 'Stavewise for iPhone and iPad',
     step1: 'Install TestFlight from the App Store.',
     step2: 'On your iPhone or iPad, tap “Open in TestFlight”.',
-    step3: 'Connect your piano, via USB or Bluetooth MIDI.',
     linkButton: 'Open in TestFlight',
     linkNote: 'iOS 18.5 or newer',
     whatHeading: 'Good to know',
-    what1: 'The full version is free in the beta; on the App Store you buy it again.',
-    what2: 'Each beta version expires after 90 days; new ones arrive through TestFlight.',
+    what1: 'The full version is free, but only in the beta.',
+    what2: 'Each version expires after 90 days; new ones arrive through TestFlight.',
     feedbackBefore: 'Feedback in TestFlight or to',
     feedbackAfter: ', ideally with your piano model.',
     metaTitle: 'Stavewise: Sight reading app for piano (iPhone, iPad, Android)',
-    metaDescription: 'Stavewise trains sight reading on your digital piano: melodies with both hands, for iPhone, iPad and Android, via USB or Bluetooth MIDI. No subscription, offline.',
+    metaDescription: 'Learn to read music on your digital piano, with melodies for both hands. For iPhone, iPad and Android, via USB or Bluetooth MIDI. Offline, no subscription.',
     betaTitle: 'Early access | Stavewise',
-    betaDescription: 'Try Stavewise now: on Android in early access on Google Play, on iPhone and iPad as a beta through TestFlight. Levels 1 to 9 are free.',
+    betaDescription: 'Try Stavewise early: on Android through Google Play, on iPhone and iPad through TestFlight. Levels 1 to 9 are free.',
     ogSubline: 'Digital piano · iPhone, iPad, Android',
-    iosNote: 'iPhone in landscape, iPad either way',
-    androidNote: 'phone in landscape, tablet either way',
     cableUsbC: 'USB-B → USB-C',
     cableLightning: 'USB-B → USB-A + camera adapter',
     bothHeading: 'Try Stavewise early',
     androidHeading: 'Stavewise for Android',
-    iosLead: 'Stavewise is coming to the App Store. Pre-⁠ordering is free.',
+    iosLead: 'Stavewise is coming to the App Store.',
     betaHeading: 'Try it now',
     betaLead: 'The open beta runs through TestFlight, Apple’s app for beta versions.',
+    levelLabel: 'Levels',
+    freeLabel: 'Free',
+    sheetTitle: 'At a glance',
+    row1: 'Experience',
+    val1: 'none needed',
+    row2: 'Account',
+    val2: 'none, works offline',
+    row3: 'Paying',
+    val3: 'once, no subscription',
+    row4: 'Staff',
+    val4: 'grand staff from day one',
+    shot1: 'From the keys to your first notes.',
+    shot2: 'Correct notes turn green.',
+    shot3: 'Your solve time, exercise by exercise.',
+    waysTitle: 'Connect your piano',
+    usbTitle: 'Via USB',
+    btTitle: 'Via Bluetooth MIDI',
+    usb1: 'Plug a data cable into the “USB to Host” port.',
+    usb2: 'Switch the piano on. Done.',
+    bt1: 'Turn on Bluetooth on the piano.',
+    bt2: 'Choose the piano in Stavewise, not in the Bluetooth settings.',
+    fullWell: 'pay once',
+    teacherBefore: 'Write to',
+    teacherAfter: ' and you’ll get a code.',
+    beginnerAnswer: 'Yes. In seven short units you learn the keys and your first notes. Then you carry on with level 1.',
+    accountAnswer: 'No. Stavewise works offline and sends nothing to us.',
+    earlyAnswer: 'Stavewise is still in open testing on Google Play. You install it like any other app, and what you buy stays yours.',
+    earlyLink: 'More about early access',
+    androidLead: 'Stavewise is in open testing on Google Play. You install it like any other app.',
+    android1: 'What you buy stays yours after launch.',
+    android2: 'Until launch, only we see your reviews.',
+    androidFeedback: 'Feedback is welcome at',
+    androidFeedbackAfter: ', ideally with your piano model.',
+    teamText: 'For Android we’re looking for testers with as many different pianos as possible. You practise for about half an hour, fill in a questionnaire and get the full version in return.',
+    teamButton: 'Apply now',
+    teamPrivacy: 'The form runs on Microsoft Forms. More in the',
   },
 };
 
@@ -557,9 +621,10 @@ const MARKERS = [
   'PLATZHALTER: Das Vorbestell-Badge ist nachgestellt (Maße des Originals, ohne Apple-Logo). Die Originaldatei liegt hinter Apples Lizenzvereinbarung; die Seite nutzt später die unveränderte Datei. Der deutsche Wortlaut auf dem Badge ist angenommen.',
   'Apples Regeln (Marketing Guidelines): App-Store-Badge zuerst in der Reihe, schwarz neben fremden Badges, mindestens 40 px hoch, ein Viertel der Höhe frei. Deshalb steht es vor dem Play-Badge.',
   'INVENTED: Pille im Kopf mit zwei kurzen Links „App Store“ und „Google Play“. Hohles Quadrat: zum Vorbestellen; gefülltes Quadrat: jetzt zu haben.',
-  'INVENTED (Runde 2): Dasselbe Quadrat steht vor den Notizen unter den Badges. In Produktion bleiben die Notizen als „iPhone und iPad“ und „Android“ (launch § 15.8 lässt sie wegfallen), weil die Unterzeile die Geräte nicht mehr nennt.',
-  'INVENTED (Runde 2): Kennzahlen „iOS“ und „Android“ nebeneinander. „Konto: keines“ steht nur noch in der Frage „Brauche ich ein Konto oder Internet?“.',
-  'INVENTED (über das Ticket hinaus): „Zwei Wege zum Klavier“ und „Passt mein Klavier?“ nannten nur Android. Runde 2: Die Kabel stehen als kleine Tabelle je Buchse statt im Satz; der OTG-Adapter steht nur noch im Ratgeber „Welches Kabel“.',
+  'INVENTED (Runde 2): Dasselbe Quadrat steht vor den Notizen unter den Badges. In Produktion bleiben die Notizen als „iPhone und iPad“ und „Android“ (launch § 15.8 lässt sie wegfallen), weil die Unterzeile die Geräte nicht nennt.',
+  'Runde 3 (Leo): Kennzahlen nur mit Etikett und Zahl, „Kostenlos“ statt „Frei“. „Konto: keines“ steht jetzt in der Tabelle „Auf einen Blick“.',
+  'INVENTED (Runde 3, über das Ticket hinaus): Auch alte Texte sind gekürzt. Tabelle „Auf einen Blick“ mit vier statt sechs Zeilen, „Klavier verbinden“ mit je zwei Schritten, alle Antworten unter „Fragen“, Bildunterschriften, Android-Teil und Testteam auf /beta. „Einmal zahlen“ ersetzt den Satz mit den Stores.',
+  'INVENTED (über das Ticket hinaus): „Klavier verbinden“ und „Passt mein Klavier?“ nannten nur Android. Runde 2: Die Kabel stehen als kleine Tabelle je Buchse statt im Satz; der OTG-Adapter steht nur noch im Ratgeber „Welches Kabel“.',
   'INVENTED (Runde 2): „Ein Kauf im App Store gilt nicht für Android und umgekehrt“ unter „Was kostet Stavewise?“.',
   'INVENTED (Runde 2): Fuß-Link und Seitentitel von /beta heißen „Vorab testen“ / „Early access“; das deckt den offenen Test und die iOS-Beta ab.',
   'INVENTED (Runde 2): /beta trennt im iOS-Abschnitt Vorbestellung (Badge) und Beta („Schon jetzt testen“). Der Knopf heißt „In TestFlight öffnen“ statt „Beta-Link öffnen“, „Was die Beta heißt“ ist „Gut zu wissen“. Das ändert Texte der abgestimmten Beta-Zeichnung.',
@@ -568,7 +633,7 @@ const MARKERS = [
   'INVENTED (Runde 2): Der Ruf zur Handlung der Ratgeber sagt dasselbe wie die Unterzeile im Hero.',
   'INVENTED: Zustand „Suche und Vorschau“: Titel, Beschreibung, Zeile im Vorschaubild und ein neuer Eintrag MobileApplication in den strukturierten Daten. Die Ratgeber-Titel bleiben auf Android (Folgekarte iOS-Release).',
   'Offen für die Spec: „Vollversion kostenlos“ für Lehrer:innen geht auf iOS erst nach dem Erscheinen (Angebotscodes); der Text ist unverändert. Die Zielseiten der Meta-Anzeigen (/de/start/…) sind Kopien der Startseite und bekämen das Apple-Badge mit.',
-  'INVENTED (Platzhalter, nicht Teil des Tickets): Android in Produktion. /beta mit Kopf „Beta / Stavewise vorab testen“, Fuß-Link „Beta“.',
+  'INVENTED (Platzhalter, nicht Teil des Tickets): Android in Produktion. /beta ohne den Android-Teil.',
   'Zur Zeichnung: Alle geänderten Fragen sind aufgeklappt, auf der Seite ist nur die erste offen. Screenshots sind leere Rahmen, die Hero-Partitur ist ihr Standbild.',
 ];
 
@@ -992,7 +1057,7 @@ const CONTROL_DEFS = [
 ];
 
 const PRESETS = {
-  'Stand Runde 2': { ...DEFAULTS },
+  'Stand Runde 3': { ...DEFAULTS },
   'Kopf wie heute': { ...DEFAULTS, pill:'play' },
   '/beta-Kopf wie heute': { ...DEFAULTS, betaHead:'android' },
   'Kennzahlen mit Konto': { ...DEFAULTS, readout:'five' },
@@ -1066,7 +1131,7 @@ function footer(st, page) {
     <div class="wrap">
       <div class="brand">${WORDMARK}<span>${esc(L.company)}</span><p class="trademark">${esc(L.trademark)} ${E('trademark')}</p></div>
       <nav class="pages">
-        <a href="#">${st.android === 'open' ? E('footBeta') : esc(FUTURE[view.lang].footBeta)}</a>
+        <a href="#">${E('footBeta')}</a>
         <a href="#">${esc(L.impressum)}</a>
         <a href="#">${esc(L.privacy)}</a>
         <a class="mail" href="#">${SUPPORT_MAIL}</a>
@@ -1082,36 +1147,37 @@ function footer(st, page) {
 function homePage(st) {
   const t = HOME[view.lang];
   const lead = t.heading.slice(0, t.heading.length - t.headingItalic.length);
-  const section = (title, body, sec = '') => `<section class="section" ${sec ? `data-sec="${sec}"` : ''}><div class="section-head"><h2>${esc(title)}</h2></div>${body}</section>`;
+  const section = (key, body, sec = '', plain = '') => `<section class="section" ${sec ? `data-sec="${sec}"` : ''}><div class="section-head"><h2>${key ? E(key) : esc(plain)}</h2></div>${body}</section>`;
 
   const hero = `<section class="wrap hero" data-sec="hero"><div class="hero-lead"><h1>${esc(lead)}<em>${esc(t.headingItalic)}</em></h1><div class="hero-side"><p>${E('subline')}</p>${stores(st)}</div></div><div class="hero-score">${SCORE}</div></section>`;
 
   // Readouts: the cell "Android 12+" becomes one cell for both systems (or one of the options).
-  const cell = (label, well, note, cls = '') => `<div class="readout"><span class="label${label === 'iOS' ? ' as-is' : ''}">${label}</span><span class="well${cls}">${well}</span><small>${note}</small></div>`;
-  const R = t.readouts.map(r => cell(esc(r.label), esc(r.value), esc(r.note), r.spelled ? ' word' : ''));
-  const ios = cell('iOS', '18.5+', E('iosNote')), android = cell('Android', '12+', E('androidNote'));
-  const cells = state.readout === 'pair' ? [R[0], R[1], cell(E('devicesLabel'), '<span>iOS 18.5+</span><span>Android 12+</span>', E('androidNote'), ' pair'), R[3]]
+  // Round 3: label and number only.
+  const cell = (label, well, cls = '') => `<div class="readout"><span class="label${label === 'iOS' ? ' as-is' : ''}">${label}</span><span class="well${cls}">${well}</span></div>`;
+  const R = [cell(E('levelLabel'), '65'), cell(E('freeLabel'), '1–9'), null, cell(esc(t.readouts[3].label), esc(t.readouts[3].value), ' word')];
+  const ios = cell('iOS', '18.5+'), android = cell('Android', '12+');
+  const cells = state.readout === 'pair' ? [R[0], R[1], cell(E('devicesLabel'), '<span>iOS 18.5+</span><span>Android 12+</span>', ' pair'), R[3]]
     : state.readout === 'five' ? [R[0], R[1], ios, android, R[3]] : [R[0], R[1], ios, android];
   const readouts = `<section class="wrap" data-sec="readouts"><div class="readouts${state.readout === 'five' ? ' five' : ''}">${cells.join('')}</div></section>`;
-  const sheet = section(t.sheetTitle, `<div class="sheet-box"><table class="sheet"><tbody>${t.sheet.map(([what, answer]) => `<tr><th scope="row">${esc(what)}</th><td>${esc(answer)}</td></tr>`).join('')}</tbody></table></div>`);
-  const captions = [t.shotCaptions.basics, t.shotCaptions.exercise, t.shotCaptions.statistics];
-  const shots = section(t.shotsTitle, `<div class="shots">${captions.map((c, i) => `<figure><div class="panel"><div class="zz-shot">Screenshot ${i + 1}</div></div><figcaption><span class="num">${i + 1}</span> <span class="line">${esc(c)}</span></figcaption></figure>`).join('')}</div>`);
+  const sheet = section('sheetTitle', `<div class="sheet-box"><table class="sheet"><tbody>${[1, 2, 3, 4].map(n => `<tr><th scope="row">${E('row' + n)}</th><td><span>${E('val' + n)}</span></td></tr>`).join('')}</tbody></table></div>`);
+  const shots = section(null, `<div class="shots">${[1, 2, 3].map(n => `<figure><div class="panel"><div class="zz-shot">Screenshot ${n}</div></div><figcaption><span class="num">${n}</span> <span class="line">${E('shot' + n)}</span></figcaption></figure>`).join('')}</div>`, '', t.shotsTitle);
   const cables = `<dl class="cables"><dt>USB-C</dt><dd>${E('cableUsbC')}</dd><dt>Lightning</dt><dd>${E('cableLightning')}</dd></dl>`;
-  const ways = section(t.waysTitle, `<div class="ways">${t.ways.map((w, wi) => `<div class="card"><h3>${esc(w.title)} <span class="tag">${esc(w.tag)}</span></h3><ol>${w.steps.map((s, i) => `<li><div>${i === 1 ? E(wi === 0 ? 'usbStep2' : 'btStep2') + (wi === 0 ? cables : '') : esc(s.replace(/([Tt]yp[e]?) B/, '$1 B'))}</div></li>`).join('')}</ol><a class="card-foot" href="#">${E('waysGuide')} <span aria-hidden="true">→</span></a></div>`).join('')}</div>
-    <div class="split"><div class="card price"><span class="label">${esc(t.fullLabel)}</span><span class="well">${esc(t.fullWell)}</span><p>${E('fullText')}</p></div><div class="card"><span class="label">${esc(t.teacherLabel)}</span><h3>${esc(t.teacherTitle)}</h3><p>${esc(t.teacherBefore)} ${mail()}${esc(t.teacherAfter)}</p></div></div>`, 'ways');
+  const way = (title, tag, steps) => `<div class="card"><h3><span>${E(title)}</span> <span class="tag">${esc(tag)}</span></h3><ol>${steps.map(x => `<li><div>${x}</div></li>`).join('')}</ol><a class="card-foot" href="#">${E('waysGuide')} <span aria-hidden="true">→</span></a></div>`;
+  const ways = section('waysTitle', `<div class="ways">${way('usbTitle', t.ways[0].tag, [E('usb1') + cables, E('usb2')])}${way('btTitle', t.ways[1].tag, [E('bt1'), E('bt2')])}</div>
+    <div class="split"><div class="card price"><span class="label">${esc(t.fullLabel)}</span><span class="well">${E('fullWell')}</span><p>${E('fullText')}</p></div><div class="card"><span class="label">${esc(t.teacherLabel)}</span><h3>${esc(t.teacherTitle)}</h3><p>${E('teacherBefore')} ${mail()}${E('teacherAfter')}</p></div></div>`, 'ways');
 
-  // Questions: four answers change (piano, cost, devices, iPhone); "Was heißt Early Access?" goes away at production.
+  // Questions: every answer is shorter; "Was heißt Early Access?" goes away at production.
   const questions = t.questions.filter(q => st.android === 'open' || !(q.link && q.link.page === 'beta'));
-  const CHANGED = { 0:'pianoAnswer', 2:'costAnswer', 4:'devicesAnswer', 5:'faqAnswer' };
-  const faq = section(t.questionsTitle, `<div class="faq" data-sec="faq">${questions.map((q, i) => {
+  const CHANGED = ['pianoAnswer', 'beginnerAnswer', 'costAnswer', 'accountAnswer', 'devicesAnswer', 'faqAnswer', 'earlyAnswer'];
+  const faq = section(null, `<div class="faq" data-sec="faq">${questions.map((q, i) => {
     const ios = i === 5;
     const answers = CHANGED[i] ? `<p>${E(CHANGED[i])}</p>` : q.answers.map(a => `<p>${esc(a)}</p>`).join('');
     const more = i === 0 ? `<p class="more"><span class="label">${esc(t.moreLabel)}</span> <a href="#">${esc(t.moreConnect)}</a> <a href="#">${esc(t.moreCable)}</a></p>` : '';
-    const link = ios ? `<p class="more"><a href="#">${E('faqLink')}</a></p>` : q.link ? `<p class="more"><a href="#">${esc(q.link.text)}</a></p>` : '';
+    const link = ios ? `<p class="more"><a href="#">${E('faqLink')}</a></p>` : q.link ? `<p class="more"><a href="#">${E('earlyLink')}</a></p>` : '';
     return `<details ${CHANGED[i] ? 'open' : ''}><summary>${ios ? E('faqQuestion') : esc(q.question)}</summary><div>${answers}${more}${link}</div></details>`;
-  }).join('')}</div>`);
+  }).join('')}</div>`, '', t.questionsTitle);
 
-  const middle = (view.cut === 'changed' ? skip('Unverändert: „' + t.sheetTitle + '“ · Bilder') : sheet + shots) + ways;
+  const middle = sheet + shots + ways;
   return `<div class="home">${hero}${readouts}<div class="wrap">${middle}${faq}<div class="final" aria-hidden="true"></div></div></div>`;
 }
 
@@ -1122,7 +1188,7 @@ function homePage(st) {
 // button and points are those of the beta (3816bf9) with tighter wording.
 function iosSection() {
   const order = state.betaStore === 'badge' ? `<div class="btn-row">${appleBadge()}</div>` : state.betaStore === 'link' ? `<p><a href="#">${E('faqLink')}</a></p>` : '';
-  const steps = `<ol><li>${E('step1')}</li><li>${E('step2')}</li><li>${E('step3')}</li></ol>`;
+  const steps = `<ol><li>${E('step1')}</li><li>${E('step2')}</li></ol>`;
   const button = `<div class="btn-row"><a class="btn btn-main plain" href="#">${E('linkButton')}</a><span class="cta-note">${E('linkNote')}</span></div>`;
   const what = `<h3>${E('whatHeading')}</h3><ul><li>${E('what1')}</li><li>${E('what2')}</li><li>${E('feedbackBefore')} ${mail()}${E('feedbackAfter')}</li></ul>`;
   return `<h2 id="ios" data-sec="ios">${E('iosHeading')}</h2><p>${E('iosLead')}</p>${order}<h3>${E('betaHeading')}</h3><p>${E('betaLead')}</p>${steps}${button}${what}`;
@@ -1132,10 +1198,10 @@ function betaPage(st) {
   const t = BETA[view.lang], F = FUTURE[view.lang];
   const head = st.android === 'open'
     ? (state.betaHead === 'both'
-      ? `<h1>${E('bothHeading')}</h1><h2>${E('androidHeading')}</h2><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h3>${E('whatHeading')}</h3><ul>`
-      : `<span class="label">${esc(t.label)}</span><h1>${esc(t.heading)}</h1><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h2>${esc(t.whatHeading)}</h2><ul>`) + `${t.what.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p>${esc(t.feedbackBefore)} ${mail()}${esc(t.feedbackAfter)}</p>`
+      ? `<h1>${E('bothHeading')}</h1><h2>${E('androidHeading')}</h2><p>${E('androidLead')}</p><div class="btn-row">${playBadge()}</div><h3>${E('whatHeading')}</h3><ul><li>${E('android1')}</li><li>${E('android2')}</li><li>${E('androidFeedback')} ${mail()}${E('androidFeedbackAfter')}</li></ul>`
+      : `<span class="label">${esc(t.label)}</span><h1>${esc(t.heading)}</h1><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h2>${esc(t.whatHeading)}</h2><ul>${t.what.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p>${esc(t.feedbackBefore)} ${mail()}${esc(t.feedbackAfter)}</p>`)
     : `${state.betaHead === 'both' ? '' : `<span class="label">${esc(F.prodLabel)}</span>`}<h1>${esc(F.prodHeading)}</h1>`;
-  const team = `<h2>${esc(t.teamHeading)}</h2><div class="box beta-form"><p>${esc(t.team)}</p><div class="btn-row"><a class="btn btn-main plain" href="#">${esc(t.formButton)}</a></div><p class="note">${esc(t.privacyBefore)}<a href="#">${esc(t.privacyLink)}</a>${esc(t.privacyAfter)}</p></div>`;
+  const team = `<h2>${esc(t.teamHeading)}</h2><div class="box beta-form"><p>${E('teamText')}</p><div class="btn-row"><a class="btn btn-main plain" href="#">${E('teamButton')}</a></div><p class="note">${E('teamPrivacy')} <a href="#">${esc(t.privacyLink)}</a>${esc(t.privacyAfter)}</p></div>`;
   return `<div class="doc">${head}${iosSection()}${team}</div>`;
 }
 
@@ -1192,7 +1258,7 @@ function bindEditing() {
       const v = el.textContent.replace(/ /g, ' ').trim();
       // An untouched text must not re-render: the click that moved the focus would land on a removed node.
       if (v === T(el.dataset.k).replace(/\u00a0/g, ' ')) return;
-      if (v) copy[view.lang][el.dataset.k] = v;
+      copy[view.lang][el.dataset.k] = v;
       const next = e.relatedTarget && e.relatedTarget.dataset ? e.relatedTarget.dataset.k : null;
       updateAll();
       if (next) { const n = document.querySelector(`#screen [data-k="${next}"]`); if (n) n.focus(); }
@@ -1234,7 +1300,6 @@ function buildControls() {
   c.appendChild(segRow('Größe', Object.entries(SIZES).map(([k, v]) => [k, v.label]), () => view.size, v => { view.size = v; view.zoom = v === 'desktop' ? 60 : 100; }));
   c.appendChild(segRow('Erscheinungsbild', [['light','hell'],['dark','dunkel']], () => view.scheme, v => view.scheme = v));
   c.appendChild(segRow('Sprache', [['de','DE'],['en','EN']], () => view.lang, v => view.lang = v));
-  c.appendChild(segRow('Ausschnitt', [['all','ganze Seite'],['changed','nur Geändertes']], () => view.cut, v => view.cut = v));
   c.appendChild(segRow('Zoom', ZOOMS.map(z => [z, z + ' %']), () => String(view.zoom), v => view.zoom = +v));
   const page = STATES.find(s => s.id === view.state).page;
   const jumps = { home:[['hero','Hero'],['readouts','Kennzahlen'],['ways','Zwei Wege, Preis'],['faq','Fragen'],['foot','Fuß']], search:[['hits','Suchergebnisse'],['og','Vorschaubild'],['data','Strukturierte Daten']], beta:[['ios','iOS-Abschnitt'],['foot','Fuß']], guide:[['cta','Ruf zur Handlung'],['foot','Fuß']] }[page];
@@ -1255,7 +1320,7 @@ function buildControls() {
   const ta = document.createElement('textarea'); ta.value = note; ta.placeholder = 'Alles, was kein Regler bietet …';
   ta.oninput = () => { note = ta.value; updatePrompt(); };
   c.appendChild(ta);
-  hint('Texte retuschieren: in der Vorschau auf einen neuen Text klicken und tippen, Enter übernimmt. Die übrigen Texte sind die der Seite.');
+  hint('Texte retuschieren: in der Vorschau auf einen neuen Text klicken und tippen, Enter übernimmt; ein geleerter Text ist entfernt. Die übrigen Texte sind die der Seite.');
   const m = document.createElement('div'); m.className = 'pg-markers';
   m.innerHTML = MARKERS.map(x => '<div>' + esc(x).replace(/^([A-Z]{4,})/, '<b>$1</b>') + '</div>').join('');
   c.appendChild(m);
@@ -1280,7 +1345,7 @@ function updatePrompt() {
   for (const lang of ['de', 'en']) for (const k of Object.keys(COPY_DEFAULTS[lang])) {
     if (copy[lang][k] !== COPY_DEFAULTS[lang][k]) {
       (copyChanged[lang] ||= {})[k] = copy[lang][k];
-      lines.push(`- Text ${lang.toUpperCase()} ${k}: „${COPY_DEFAULTS[lang][k]}“ → „${copy[lang][k]}“.`);
+      lines.push(copy[lang][k] ? `- Text ${lang.toUpperCase()} ${k}: „${COPY_DEFAULTS[lang][k]}“ → „${copy[lang][k]}“.` : `- Text ${lang.toUpperCase()} ${k}: „${COPY_DEFAULTS[lang][k]}“ entfernt.`);
     }
   }
   if (Object.keys(changed).length === 0 && Object.keys(copyChanged).length === 0) lines.push('- Keine Änderung an Reglern oder Texten.');
