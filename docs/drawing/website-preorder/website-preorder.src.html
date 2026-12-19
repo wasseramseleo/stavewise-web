@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website zur Vorbestellung zeichnen</title>
+<!--
+  Drawing of stavewise.app while Stavewise for iPhone and iPad is up for pre-order, wayfinder ticket
+  stavewise#1401: Apple's pre-order badge beside the Play badge (hero, call to action of the guides),
+  the header pill, the readout and answers that name devices and stores, /beta as the only entry to
+  the TestFlight beta, and what search results and link previews say. Decided in stavewise#1011
+  (website in three steps) and #1394 (no date anywhere).
+  Starting point: drawing/website-ios-beta at 3816bf9 (tokens, base.css, home.css, guide.css, texts
+  of src/texts/, Wordmark.astro, Play badges, still frame of the hero score; copied there from
+  stavewise-web 3131f21, styles and texts unchanged on origin/main 72dff34). From the built beta
+  (ios-beta-2, stavewise-web#47) comes the 12px gap below the badges (stavewise#1150).
+  The page is a container: "@media (max-width" became "@container screen (max-width", vw became
+  cqw, prefers-color-scheme became the class .dark; nothing else in the site CSS is changed.
+  Scale: 1 CSS px = 1 px of the site. Sizes: phone 390, desktop 1440, check size 360.
+  Build, from the root of the worktree: python3 docs/drawing/website-preorder/build.py
+-->
+<style>
+@font-face { font-family: "Instrument Sans"; font-weight: 400; src: url(data:font/woff2;base64,__FONT:instrument-sans-regular.woff2__) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; src: url(data:font/woff2;base64,__FONT:instrument-sans-medium.woff2__) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; src: url(data:font/woff2;base64,__FONT:instrument-sans-semibold.woff2__) format("woff2"); }
+@font-face { font-family: "Stavewise Schola"; font-style: normal; font-weight: 400; src: url(data:font/woff2;base64,__FONT:stavewise-schola-regular.woff2__) format("woff2"); }
+@font-face { font-family: "Stavewise Schola"; font-style: italic; font-weight: 400; src: url(data:font/woff2;base64,__FONT:stavewise-schola-italic.woff2__) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(data:font/woff2;base64,__FONT:jetbrains-mono-medium.woff2__) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(data:font/woff2;base64,__FONT:jetbrains-mono-bold.woff2__) format("woff2"); }
+
+/* Playground chrome (not part of the drawing). Its classes carry the prefix pg-, the site owns the short names. */
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; background:#1b1b1d; color:#ddd; font: 13px/1.4 system-ui, sans-serif; }
+#app { display:grid; grid-template-columns: 300px 1fr; height:100vh; }
+#controls { overflow:auto; padding:12px 14px 40px; border-right:1px solid #333; }
+#controls h2 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#999; margin:18px 0 6px; }
+#controls label.pg-row { display:block; margin:6px 0 2px; color:#bbb; }
+#controls select, #controls textarea { width:100%; background:#262628; color:#eee; border:1px solid #444; border-radius:4px; padding:4px; font:inherit; }
+#controls textarea { height:80px; resize:vertical; }
+.pg-seg { display:flex; flex-wrap:wrap; gap:4px; }
+.pg-seg button { flex:1 1 auto; background:#262628; color:#ccc; border:1px solid #444; border-radius:4px; padding:4px 6px; font:inherit; cursor:pointer; }
+.pg-seg button.on { background:#3d4f86; border-color:#6b7fc0; color:#fff; }
+.pg-seg button.changed { box-shadow: inset 0 -2px 0 #e0a030; }
+.pg-hint { color:#888; font-size:11px; margin:2px 0 0; }
+#main { display:grid; grid-template-rows: 1fr auto; min-width:0; min-height:0; }
+#viewport { overflow:auto; padding:20px 20px 60px 28px; }
+#stage { position:relative; transform-origin: top left; }
+.pg-fold { position:absolute; left:-16px; width:10px; height:0; border-top:2px solid #e0a030; }
+#promptbox { border-top:1px solid #333; padding:10px 14px; display:grid; grid-template-columns:1fr auto; gap:10px; max-height:30vh; }
+#prompt { white-space:pre-wrap; font: 12px/1.45 ui-monospace, monospace; overflow:auto; margin:0; color:#cfd; }
+#copy { align-self:start; background:#3d4f86; color:#fff; border:0; border-radius:4px; padding:8px 14px; cursor:pointer; font:inherit; }
+.pg-markers { margin-top:14px; font-size:11px; color:#aaa; }
+.pg-markers div { margin-bottom:5px; }
+.pg-markers b { color:#e0a030; }
+/* bare=1 in the address: only the page, at full height, for the screenshots */
+html:has(body.pg-bare), body.pg-bare { height:auto; }
+body.pg-bare #app { display:block; height:auto; }
+body.pg-bare #controls, body.pg-bare #promptbox, body.pg-bare .pg-fold { display:none; }
+body.pg-bare #viewport { overflow:visible; padding:0; }
+
+/* Tokens from src/styles/tokens.css at 3131f21 (docs/konzept-v1.md § 12.5); dark is the class .dark instead of prefers-color-scheme */
+#screen {
+  --background: #ECECEA; --surface: #FAFAF9; --surface-2: #E0E0DD; --paper: #FDFDFC;
+  --ink: #161616; --ink-muted: #5C5C59; --outline: #CDCDC9;
+  --primary: #2C3F73; --on-primary: #FFFFFF; --primary-strong: #1B2850;
+  --signal-ink: #2C3F73; --mark: #2C3F73; --accent: #E3E7F1;
+  --success: #0B6B35; --error: #CF3B28; --n-staff: #555552;
+  --page: #FAFAF8; --n-past: #B4B4AF; --key-white: #FDFDFC; --key-black: #161616;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --serif: "Stavewise Schola", "TeX Gyre Schola", "Century Schoolbook", "C059", Georgia, serif;
+  color-scheme: light;
+}
+#screen.dark {
+  --background: #0F0F0F; --surface: #181818; --surface-2: #232322; --paper: #121212;
+  --ink: #EAEAE7; --ink-muted: #A0A09B; --outline: #30302E;
+  --primary: #4F64A8; --on-primary: #FFFFFF; --primary-strong: #36477F;
+  --signal-ink: #7A8CC6; --mark: #7A8CC6; --accent: #1F2741;
+  --success: #38A064; --error: #DE5444; --n-staff: #80807B;
+  --page: #0F0F0F; --n-past: #4F4F4B; --key-white: #D6D6D2; --key-black: #1A1A1A;
+  color-scheme: dark;
+}
+/* What base.css and home.css set on <body>, here on the page element */
+#screen { container: screen / inline-size; position:relative; overflow:hidden; text-align:left; font-family: var(--sans); font-size: 17px; line-height: 1.55; color: var(--ink); background: var(--background); overflow-wrap: break-word; }
+#screen:has(.home) { background-color: var(--page); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#screen.dark:has(.home) { background-image: none; }
+#screen:has(.home .final) .foot { border-top: 0; margin-top: 40px; }
+
+#screen {
+/* ===== src/styles/base.css at 3131f21 ===== */
+/* Self-hosted fonts (converted from the app's TTFs, OFL texts in /fonts/). */
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/instrument-sans-regular.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/instrument-sans-medium.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/instrument-sans-semibold.woff2") format("woff2"); }
+/* TeX Gyre Schola, subset and renamed (GUST Font License in /fonts/): the engraving serif of the home hero. */
+@font-face { font-family: "Stavewise Schola"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/stavewise-schola-regular.woff2") format("woff2"); }
+@font-face { font-family: "Stavewise Schola"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/stavewise-schola-italic.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/jetbrains-mono-medium.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("/fonts/jetbrains-mono-bold.woff2") format("woff2"); }
+
+/* Base: components from prototype/website (variant B "Gerät"); radii 8/12 px, hairlines 1 px. */
+* { box-sizing: border-box; }
+a { color: var(--signal-ink); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+p { margin: 0; }
+img { display: block; height: auto; max-width: 100%; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.label { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
+
+/* Brand */
+.wordmark { display: block; height: 24px; width: auto; }
+.home-link { flex: none; display: inline-block; line-height: 0; }
+
+/* Header bar: wordmark left, the open test on Google Play right as a mono link with a square LED */
+.bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 20px; }
+.play-link { display: inline-flex; align-items: center; gap: 9px; font: 500 12px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); text-decoration: none; text-align: right; text-wrap: balance; }
+.play-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* Narrow phones: the pill stays on one line down to 360px and wraps to two right-aligned lines below, never past the edge */
+@container screen (max-width: 440px) { .play-link { font-size: 10px; letter-spacing: 0.04em; } }
+@container screen (max-width: 400px) { .bar .wordmark { height: 22px; } }
+.led { flex: none; width: 8px; height: 8px; background: var(--success); }
+
+/* Buttons: main button (beta form), secondary */
+.btn { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px; border-radius: 8px; font: 600 16px/1.2 var(--sans); text-decoration: none; border: 1px solid transparent; }
+.btn-main { background: var(--primary); color: var(--on-primary); padding-right: 6px; }
+.btn-main.plain { padding-right: 20px; }
+/* Ink button with a mono note beside it */
+.btn-ink { background: var(--ink); color: var(--paper); border-radius: 2px; padding: 0 22px; }
+.btn-ink:hover { background: var(--primary-strong); color: var(--on-primary); }
+.cta-note { font: 500 11px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+.btn-sec { background: transparent; color: var(--ink); border-color: var(--outline); }
+.btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+/* Official Google Play badge (src/components/PlayBadge.astro): unchanged, 48px high; the 12px gap of .btn-row is the quarter height of clear space Google asks for. */
+.play-badge { display: inline-block; line-height: 0; }
+.play-badge img { display: block; height: 48px; width: auto; }
+
+/* Card and readout */
+.card { background: var(--surface); border: 1px solid var(--outline); border-radius: 12px; padding: 24px; display: grid; gap: 10px; align-content: start; }
+.card p { color: var(--ink-muted); }
+.readout { background: var(--surface); border: 1px solid var(--outline); border-radius: 12px; padding: 14px 16px 16px; display: grid; gap: 8px; }
+.readout .well { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; font: 700 26px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.readout small { font-size: 14px; color: var(--ink-muted); }
+
+/* Text page (beta, privacy, impressum) */
+.doc { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 0; display: grid; gap: 18px; }
+.doc h1 { font-size: clamp(30px, 4.2cqw, 44px); line-height: 1.1; margin-bottom: 8px; }
+.doc h2 { font-size: 22px; margin-top: 28px; }
+.doc h3 { font-size: 17px; margin-top: 8px; }
+.doc ol, .doc ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.doc .note { font-size: 14px; color: var(--ink-muted); }
+.doc .box { background: var(--accent); border-radius: 12px; padding: 20px 22px; display: grid; gap: 12px; }
+.doc dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 20px; margin: 0; }
+.doc dt { color: var(--ink-muted); }
+.doc dd { margin: 0; }
+@container screen (max-width: 520px) { .doc dl { grid-template-columns: minmax(0, 1fr); } .doc dd { margin-bottom: 8px; } }
+
+/* Footer: the register of an edition. Schola for the guide links, mono for labels and the page nav. */
+.foot { border-top: 1px solid var(--ink); margin-top: 96px; }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; padding-block: 32px; font-size: 14px; color: var(--ink-muted); }
+.foot .brand { display: grid; gap: 10px; }
+.foot .brand span { font: italic 400 16px/1.4 var(--serif); }
+.foot .brand .trademark { font-size: 12px; }
+.foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.foot .pages a { font: 500 11px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; }
+.foot .pages a.mail { font-size: 12px; letter-spacing: 0.02em; text-transform: none; }
+.foot .pages a:hover { text-decoration: underline; }
+/* Guide row above the footer, grouped by topic (launch § 14.6, variant C) */
+.foot .guides { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 16px 32px; align-items: start; border-bottom: 1px solid var(--outline); }
+.foot .guides .label { font: italic 400 22px/1.2 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.foot .guides .group-name { font: 500 11px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+.foot .guides ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.foot .guides li > * { font: 400 17px/1.4 var(--serif); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.foot .guides [aria-current="page"] { font-style: italic; }
+.foot .guides a { text-decoration: none; }
+.foot .guides a:hover { text-decoration: underline; }
+@container screen (max-width: 720px) { .foot .guides { grid-template-columns: minmax(0, 1fr); } }
+/* ===== src/styles/home.css at 3131f21 ===== */
+/* Home page: an engraved score that behaves like a precise instrument. Only
+   classes of the home page; shared components live in base.css, so .card,
+   .readout, .label and .panel are restyled here under .home, not there. */
+/* Hero: note-paper white with a faint grain on the home page, the claim in the
+   engraving serif, the animated score (src/lib/score.ts) below. */
+.home .hero { padding-block: 28px 56px; }
+.home .hero-lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; margin-bottom: 44px; }
+.home .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 6cqw, 68px); line-height: 1.04; letter-spacing: -0.015em; }
+.home .hero h1 em { font-style: italic; }
+.home .hero-side p { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.45; color: var(--ink-muted); max-width: 36ch; }
+.home .hero .btn-row { margin-top: 28px; gap: 14px; }
+
+/* The score: still frame by default, src/lib/score.ts adds the animation. */
+.home .score { display: block; width: 100%; height: auto; overflow: visible; }
+.home .score-2 { display: none; }
+.home .score .staff line, .home .score .system { stroke: var(--ink); stroke-width: 1.8; }
+.home .score .ledger line { stroke: var(--ink); stroke-width: 2.1; }
+.home .score .ink { fill: var(--ink); }
+.home .score .note { color: var(--ink); }
+.home .score .note.is-past { color: var(--n-past); }
+.home .score .note.is-hit { color: var(--success); }
+.home .score .head { fill: currentColor; fill-rule: evenodd; }
+.home .score .stem { stroke: currentColor; stroke-width: 1.2; }
+.home .score .halo { fill: var(--success); opacity: 0; }
+.home .score .halo.is-on { opacity: 0.18; }
+.home .score .ghost { fill: var(--error); opacity: 0; }
+.home .score .chip { opacity: 0; }
+.home .score .chip.is-on { opacity: 1; }
+.home .score .chip rect { fill: var(--accent); }
+.home .score .chip text { fill: var(--signal-ink); font: 600 11px var(--sans); }
+.home .score .band { fill: var(--accent); }
+.home .score .cap { fill: var(--primary); }
+.home .score .frame { fill: none; stroke: var(--outline); }
+.home .score .key.white { fill: var(--key-white); stroke: var(--outline); }
+.home .score .key.black { fill: var(--key-black); }
+.home .score .key.is-on { fill: var(--primary); }
+
+/* Below the hero: hairlines instead of filled surfaces. --section-gap is the
+   space between sections, --row-pad the vertical padding of table rows and
+   readout cells. */
+.home { --section-gap: 79px; --row-pad: 16px; }
+.home .label { font: 500 11px/1.3 var(--mono); letter-spacing: 0.14em; }
+.home .section { margin-top: var(--section-gap); }
+.home .section-head { border-top: 1px solid var(--ink); padding-top: 18px; margin-bottom: calc(var(--row-pad) * 1.4); }
+.home h2 { font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.12; letter-spacing: -0.01em; }
+.home .section h3 { font-family: var(--serif); font-weight: 400; font-size: 24px; letter-spacing: -0.005em; }
+
+/* Readouts: one instrument row, mono values without a well */
+.home .readouts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.home .readout { background: none; border: 0; border-radius: 0; border-left: 1px solid var(--outline); padding: var(--row-pad) 22px; gap: 10px; align-content: start; }
+.home .readout:first-child { border-left: 0; padding-left: 0; }
+.home .readout .well { background: none; border-radius: 0; padding: 0; font: 500 46px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.home .readout .well.word { font: italic 400 46px/1 var(--serif); letter-spacing: -0.01em; }
+.home .readout small { font-size: 14px; line-height: 1.4; }
+
+/* Data sheet: a table of contents with dotted leaders, answers in green */
+.home .sheet { border-collapse: collapse; width: 100%; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.home .sheet tr { display: flex; align-items: baseline; }
+.home .sheet th, .home .sheet td { padding: calc(var(--row-pad) * 0.75) 0; font: 400 20px/1.3 var(--serif); }
+.home .sheet th { flex: none; text-align: left; }
+.home .sheet td { flex: 1; display: flex; align-items: baseline; justify-content: flex-end; text-align: right; font-style: italic; color: var(--success); }
+.home .sheet td::before { content: ""; flex: 1; min-width: 24px; margin: 0 14px; border-bottom: 2px dotted var(--n-past); transform: translateY(-0.28em); }
+
+/* Screenshots: hairline frame, numbered caption */
+.home .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.home .shots figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+.home .panel { border: 1px solid var(--ink); border-radius: 2px; overflow: hidden; }
+.home .panel img { width: 100%; }
+.home figcaption { display: flex; gap: 10px; align-items: baseline; }
+.home figcaption .num { font: 500 11px/1.3 var(--mono); color: var(--ink); }
+.home figcaption .line { font: italic 400 16px/1.4 var(--serif); color: var(--ink-muted); }
+
+/* Two ways, full version and teachers: columns divided by a rule, no cards */
+.home .ways, .home .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home .split { margin-top: calc(var(--section-gap) * 0.45); border-top: 1px solid var(--outline); padding-top: calc(var(--row-pad) * 1.6); }
+.home .section .card { background: none; border: 0; border-radius: 0; padding: 0; gap: 12px; }
+.home .section .card:nth-child(1) { padding-right: 36px; }
+.home .section .card:nth-child(2) { padding-left: 36px; border-left: 1px solid var(--outline); }
+.home .ways h3 { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.home .card .tag { order: -1; font: 500 11px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+/* Steps numbered like piano fingering: small raised italic digits */
+.home .ways ol { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 10px; color: var(--ink-muted); }
+.home .ways li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: baseline; }
+.home .ways li::before { content: counter(step); font: italic 400 17px/1 var(--serif); color: var(--ink); position: relative; top: -0.3em; }
+/* Guide links (launch § 14.6, variant B) */
+.home .card .card-foot, .home details .more a { font: 500 12px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.home .card .card-foot { padding-top: 6px; }
+.home .card .card-foot:hover, .home details .more a:hover { text-decoration: underline; }
+.home .price .well { justify-self: start; font: italic 400 54px/1 var(--serif); }
+.home .card a.mono { color: var(--signal-ink); }
+
+/* Questions: <details> without JavaScript; the open one carries the playhead */
+.home .faq { border-bottom: 1px solid var(--outline); }
+.home details { position: relative; border-bottom: 1px solid var(--outline); }
+.home details:last-child { border-bottom: 0; }
+/* Left of the text by up to 24px, never beyond the page margin: 100% is the width of <details>, and the
+   8px spare covers half a classic scrollbar, which 100cqw includes. */
+.home details[open]::before { content: ""; position: absolute; left: calc(-1 * min(24px, (100cqw - 100%) / 2 - 8px)); top: 14px; bottom: 16px; width: 8px; background: linear-gradient(var(--primary) 0 3px, var(--accent) 3px calc(100% - 3px), var(--primary) calc(100% - 3px)); }
+.home summary { cursor: pointer; padding: 18px 0; font: 400 21px/1.35 var(--serif); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.home summary::-webkit-details-marker { display: none; }
+.home summary::after { content: "+"; font-family: var(--mono); color: var(--ink-muted); }
+.home details[open] summary::after { content: "−"; }
+.home details > div { padding: 0 0 20px; color: var(--ink-muted); display: grid; gap: 10px; }
+.home details .more { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; }
+
+/* Final barline (thin + thick) above the footer, which then drops its own rule */
+.home .final { position: relative; margin-top: var(--section-gap); height: 25px; background: linear-gradient(var(--outline), var(--outline)) 0 50% / 100% 1px no-repeat; }
+.home .final::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 9px; border-left: 1px solid var(--ink); border-right: 4px solid var(--ink); }
+
+@container screen (max-width: 820px) {
+  .home .hero-lead, .home .ways, .home .split, .home .shots { grid-template-columns: minmax(0, 1fr); }
+  .home .hero { padding-block: 12px 40px; }
+  .home .hero-lead { gap: 20px; margin-bottom: 28px; }
+  .home .hero-side p { font-size: 19px; }
+  .home .score-4 { display: none; }
+  .home .score-2 { display: block; }
+  .home h2 { font-size: 28px; }
+  .home .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home .readout:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .home .readout:nth-child(even) { padding-left: 16px; padding-right: 0; }
+  .home .readout:nth-child(n+3) { border-top: 1px solid var(--outline); }
+  .home .readout .well, .home .readout .well.word { font-size: 38px; }
+  .home .sheet tr { display: block; padding: calc(var(--row-pad) * 0.6) 0; border-bottom: 1px solid var(--outline); }
+  .home .sheet tr:last-child { border-bottom: 0; }
+  .home .sheet th, .home .sheet td { display: block; padding: 0; text-align: left; }
+  .home .sheet td::before { display: none; }
+  .home .section .card:nth-child(1) { padding-right: 0; }
+  .home .section .card:nth-child(2) { padding-left: 0; border-left: 0; border-top: 1px solid var(--outline); padding-top: calc(var(--row-pad) * 1.4); margin-top: calc(var(--row-pad) * 1.4); }
+  .home details[open]::before { width: 6px; }
+}
+/* ===== src/styles/guide.css at 3131f21 ===== */
+/* Guide pages, template variant A "Anleitung" (launch § 14.5). Builds on .doc, .box, .card, .btn
+   and .label from base.css; only app tokens, nothing new. */
+
+.guide .guide-head { display: grid; gap: 14px; }
+.guide h1 { margin-bottom: 0; }
+.guide h1 .sub { display: block; font-size: 0.6em; color: var(--ink-muted); font-weight: 500; margin-top: 6px; }
+
+/* Round portrait (stavewise#553: photo rights confirmed). Alt text in guideShared.portraitAlt: Bing counts an empty alt as missing. */
+.guide .face { flex: none; border-radius: 50%; object-fit: cover; background: var(--accent); }
+.guide .byline { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-muted); }
+.guide .byline .face { width: 28px; height: 28px; }
+
+.guide .answer p { font-size: 18px; }
+.guide .step-note { color: var(--ink-muted); }
+
+.guide figure { margin: 0; }
+.guide .still img { border-radius: 12px; }
+.guide .shot { background: var(--surface); border: 1px solid var(--outline); border-radius: 12px; padding: 10px; }
+.guide .shot img { border-radius: 6px; }
+
+/* Troubleshooting: label per way, text beside it, aligned on wide screens. */
+.guide .checks { list-style: none; padding: 0; gap: 10px; }
+.guide .checks li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; }
+@container screen (max-width: 520px) { .guide .checks li { grid-template-columns: minmax(0, 1fr); } }
+
+.guide .cta { margin-top: 40px; }
+.guide .cta h2 { margin-top: 0; }
+.guide .cta .home-line { font-size: 15px; }
+
+.guide .author { display: flex; gap: 20px; align-items: flex-start; border-top: 1px solid var(--outline); padding-top: 24px; margin-top: 16px; }
+.guide .author .face { width: 72px; height: 72px; }
+.guide .author > div { display: grid; gap: 8px; }
+.guide .author p { color: var(--ink-muted); }
+
+/* ===== From the built beta, ios-beta-2 ===== */
+.stores { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 12px; }
+.store { display: grid; gap: 12px; justify-items: start; }
+.store .cta-note { width: 0; white-space: nowrap; }
+.home .hero .stores { margin-top: 28px; }
+/* 44ch instead of 54ch: the longer link to /beta keeps the page links beside the trademark lines on desktop. */
+.foot .brand .trademark { max-width: 44ch; text-wrap: pretty; }
+.foot .brand .trademark [data-k] { font: inherit; }
+
+/* ===== New for the pre-order (this drawing) ===== */
+/* INVENTED: where the badges stack (card of a guide on a phone), a note stays closer to its own badge
+   than to the next one; the card keeps Apple's clear space above the badges. */
+.stores { row-gap: 24px; }
+.guide .cta .stores { margin-block: 8px 6px; }
+/* STAND-IN for Apple's pre-order badge, not a design: the box of the original (120.66 x 41, so 141px
+   wide at 48px height), black with the grey rim, without the Apple logo. The site uses Apple's file,
+   unchanged. Apple: black beside other stores' badges, first in the lineup, a quarter of the height clear. */
+.apple-badge { display: inline-flex; align-items: center; gap: 7px; width: 141px; height: 48px; padding: 0 8px 0 9px; border: 1px solid #A6A6A6; border-radius: 7px; background: #000; color: #FFF; text-decoration: none; font-family: system-ui, sans-serif; }
+.apple-badge i { flex: none; width: 22px; height: 26px; border: 1px dashed #8A8A8A; border-radius: 7px; }
+.apple-badge span { display: grid; gap: 1px; white-space: nowrap; }
+.apple-badge small { font-size: 10px; line-height: 1.1; }
+.apple-badge b { font-size: 19px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+/* INVENTED: two short store links in the header; a hollow LED for the pre-order, a filled one for what can be installed now. */
+.pills { display: flex; align-items: center; gap: 28px; }
+.led.pre { background: none; box-shadow: inset 0 0 0 2px var(--success); }
+@container screen (max-width: 720px) { .pills { gap: 16px; } }
+/* INVENTED: one readout with two systems: two lines as high as the single value beside them. */
+.home .readout .well.pair { display: grid; font: 500 20px/23px var(--mono); letter-spacing: -0.02em; white-space: nowrap; }
+.home .readouts.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@container screen (max-width: 820px) {
+  .home .readout .well.pair { font-size: 17px; line-height: 19px; }
+  .home .readouts.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* State "Suche und Vorschau": a plain result list and the preview image, not part of the site. */
+.zz-find { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; display: grid; gap: 36px; }
+.zz-find h2 { font: 500 11px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); border-top: 1px solid var(--ink); padding-top: 14px; margin-bottom: 18px; }
+.zz-hits { display: grid; gap: 30px; }
+.zz-hit { max-width: 600px; display: grid; gap: 4px; font-family: Arial, "Liberation Sans", sans-serif; }
+.zz-hit .url { font-size: 13px; line-height: 1.3; color: var(--ink-muted); }
+.zz-hit .t { font-size: 20px; line-height: 1.3; color: var(--signal-ink); }
+.zz-hit .d { font-size: 14px; line-height: 1.55; color: var(--ink); }
+/* The built image public/og/stavewise-<lang>.png; only the mono line is covered and set anew. */
+.zz-og { position: relative; max-width: 600px; aspect-ratio: 1200 / 630; container-type: inline-size; border: 1px solid var(--outline); background-size: cover; }
+.zz-og .sub { position: absolute; left: 5.4%; top: 72.6%; width: 44.5%; height: 11.5%; background: #FAFAF8; font: 500 1.95cqw/1.3 var(--mono); color: #5C5C59; }
+.zz-data { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 0; font: 500 13px/1.5 var(--mono); max-width: 720px; }
+.zz-data dt { color: var(--ink-muted); } .zz-data dd { margin: 0; }
+
+/* Drawing devices, not part of the site: skipped parts and screenshot frames */
+.zz-skip { margin: 8px 0; padding: 10px 14px; border: 1px dashed var(--n-past); color: var(--ink-muted); font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+.home .zz-skip { margin-top: var(--section-gap); }
+.zz-shot { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-muted); font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+[data-k] { outline: none; cursor: text; }
+[data-k]:hover { box-shadow: 0 0 0 1px rgba(224,160,48,.6); }
+[data-k]:focus { box-shadow: 0 0 0 2px #e0a030; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="controls"></div>
+  <div id="main">
+    <div id="viewport"><div id="stage"><div class="pg-fold" id="fold"></div><div id="screen"></div></div></div>
+    <div id="promptbox"><pre id="prompt"></pre><button id="copy">Prompt kopieren</button></div>
+  </div>
+</div>
+<template id="tpl-score">__PART:score-4.svg____PART:score-2.svg__</template>
+<template id="tpl-wordmark"><svg xmlns="http://www.w3.org/2000/svg" class="wordmark" role="img" aria-label="stavewise" viewBox="0 0 4523.0 906.2">
+<g transform="translate(0.0,896.2) scale(1,-1)"><path style="fill: var(--ink)" d="M262.0 -10Q156.0 -10 93.0 34.5Q30.0 79 24.0 158H139.0Q144.0 119 176.0 99.0Q208.0 79 262.0 79Q311.0 79 335.5 94.5Q360.0 110 360.0 139Q360.0 160 346.0 173.5Q332.0 187 293.0 196L211.0 215Q127.0 233 86.5 271.5Q46.0 310 46.0 368Q46.0 439 100.5 479.5Q155.0 520 251.0 520Q346.0 520 403.5 479.5Q461.0 439 467.0 368H352.0Q347.0 399 320.5 415.0Q294.0 431 248.0 431Q205.0 431 183.0 417.5Q161.0 404 161.0 378Q161.0 358 178.0 344.5Q195.0 331 235.0 321L323.0 301Q398.0 284 436.5 242.0Q475.0 200 475.0 143Q475.0 70 419.0 30.0Q363.0 -10 262.0 -10Z M779.0 -10Q685.0 -10 640.5 34.5Q596.0 79 596.0 168V626L723.0 673V165Q723.0 128 743.0 110.0Q763.0 92 806.0 92Q823.0 92 836.5 94.5Q850.0 97 862.0 101V3Q850.0 -3 828.0 -6.5Q806.0 -10 779.0 -10ZM498.0 411V510H862.0V411Z M1257.0 0Q1252.0 20 1249.5 44.0Q1247.0 68 1247.0 102H1243.0V344Q1243.0 384 1220.5 404.5Q1198.0 425 1152.0 425Q1107.0 425 1080.5 408.5Q1054.0 392 1048.0 361H927.0Q935.0 432 995.0 476.0Q1055.0 520 1156.0 520Q1261.0 520 1315.0 472.5Q1369.0 425 1369.0 333V102Q1369.0 78 1372.5 53.0Q1376.0 28 1383.0 0ZM1080.0 -10Q1003.0 -10 957.5 28.5Q912.0 67 912.0 132Q912.0 202 963.0 243.0Q1014.0 284 1107.0 298L1266.0 322V242L1128.0 221Q1083.0 214 1060.5 196.0Q1038.0 178 1038.0 146Q1038.0 117 1059.0 101.5Q1080.0 86 1117.0 86Q1171.0 86 1207.0 113.0Q1243.0 140 1243.0 179L1257.0 102Q1237.0 47 1191.5 18.5Q1146.0 -10 1080.0 -10Z M1600.0 0 1396.0 510H1532.0L1695.0 41H1628.0L1791.0 510H1923.0L1718.0 0Z M2198.0 -10Q2117.0 -10 2056.5 24.0Q1996.0 58 1962.5 118.0Q1929.0 178 1929.0 256Q1929.0 334 1962.5 393.5Q1996.0 453 2056.0 486.5Q2116.0 520 2196.0 520Q2272.0 520 2328.0 488.5Q2384.0 457 2415.0 400.0Q2446.0 343 2446.0 267Q2446.0 253 2445.0 241.0Q2444.0 229 2442.0 217H2007.0V305H2345.0L2319.0 281Q2319.0 353 2286.0 389.0Q2253.0 425 2194.0 425Q2130.0 425 2092.5 381.0Q2055.0 337 2055.0 254Q2055.0 172 2092.5 128.5Q2130.0 85 2199.0 85Q2239.0 85 2269.0 100.0Q2299.0 115 2313.0 146H2432.0Q2407.0 74 2347.5 32.0Q2288.0 -10 2198.0 -10Z M2623.0 0 2467.0 510H2599.0L2691.0 127H2682.0L2795.0 510H2910.0L3025.0 127H3015.0L3106.0 510H3235.0L3079.0 0H2961.0L2846.0 379H2856.0L2741.0 0Z M3299.0 0V510H3425.0V0Z M3739.0 -10Q3633.0 -10 3570.0 34.5Q3507.0 79 3501.0 158H3616.0Q3621.0 119 3653.0 99.0Q3685.0 79 3739.0 79Q3788.0 79 3812.5 94.5Q3837.0 110 3837.0 139Q3837.0 160 3823.0 173.5Q3809.0 187 3770.0 196L3688.0 215Q3604.0 233 3563.5 271.5Q3523.0 310 3523.0 368Q3523.0 439 3577.5 479.5Q3632.0 520 3728.0 520Q3823.0 520 3880.5 479.5Q3938.0 439 3944.0 368H3829.0Q3824.0 399 3797.5 415.0Q3771.0 431 3725.0 431Q3682.0 431 3660.0 417.5Q3638.0 404 3638.0 378Q3638.0 358 3655.0 344.5Q3672.0 331 3712.0 321L3800.0 301Q3875.0 284 3913.5 242.0Q3952.0 200 3952.0 143Q3952.0 70 3896.0 30.0Q3840.0 -10 3739.0 -10Z M4275.0 -10Q4194.0 -10 4133.5 24.0Q4073.0 58 4039.5 118.0Q4006.0 178 4006.0 256Q4006.0 334 4039.5 393.5Q4073.0 453 4133.0 486.5Q4193.0 520 4273.0 520Q4349.0 520 4405.0 488.5Q4461.0 457 4492.0 400.0Q4523.0 343 4523.0 267Q4523.0 253 4522.0 241.0Q4521.0 229 4519.0 217H4084.0V305H4422.0L4396.0 281Q4396.0 353 4363.0 389.0Q4330.0 425 4271.0 425Q4207.0 425 4169.5 381.0Q4132.0 337 4132.0 254Q4132.0 172 4169.5 128.5Q4207.0 85 4276.0 85Q4316.0 85 4346.0 100.0Q4376.0 115 4390.0 146H4509.0Q4484.0 74 4424.5 32.0Q4365.0 -10 4275.0 -10Z"/><g style="fill: var(--mark)"><rect x="3072.7" y="761.9" width="578.7" height="36.2"/><path fill-rule="evenodd" transform="translate(3165.77,780) scale(0.9300)" d="M216,125C83,125 0,70 0,2C0,-65 57,-125 206,-125C370,-125 422,-68 422,2C422,73 309,125 216,125ZM111,63C122,98 159,103 190,103C259,103 314,29 314,-31C314,-38 313,-44 312,-50C307,-75 293,-92 268,-98C258,-101 247,-102 237,-102C228,-102 220,-101 211,-98C194,-93 178,-84 164,-72C156,-65 149,-58 143,-50C123,-27 108,7 108,39C108,47 109,55 111,63Z"/></g></g>
+</svg></template>
+<script>
+// ---------------------------------------------------------------------------------------------
+// Round and current state. DEFAULTS and COPY_DEFAULTS are the agreed state after each round.
+// ---------------------------------------------------------------------------------------------
+const ROUND = 1;
+const SCREEN_NAME = 'Website zur Vorbestellung (drawing/website-preorder)';
+
+const DEFAULTS = {
+  notes: 'both',     // the mono notes below the badges
+  pill: 'two',       // the header pill, on every page
+  readout: 'pair',   // the readout that names the systems
+  guide: 'same',     // the call to action at the end of a guide
+  betaStore: 'link', // how the iOS section on /beta points to the pre-order
+};
+
+// New and changed texts. Everything not listed here is the text of the site. Texts stay trimmed; the
+// render adds the spaces. No date anywhere (stavewise#1394).
+const COPY_DEFAULTS = {
+  de: {
+    appleNote: 'iPhone und iPad',
+    pillApple: 'App Store',
+    pillPlay: 'Google Play',
+    pillPre: 'Im App Store vorbestellen',
+    subline: 'Melodien mit beiden Händen, an deinem E-⁠Piano. Für iPhone, iPad und Android, per USB oder Bluetooth-MIDI.',
+    devicesLabel: 'Geräte',
+    usbStep2: 'Ein Kabel USB-B auf USB-C, oder ein USB-⁠A-⁠Kabel mit Adapter: OTG für Android, Apples Kamera-Adapter für ein iPhone mit Lightning. Reine Ladekabel gehen nicht.',
+    btStep2: 'Nicht in den Einstellungen des Geräts koppeln, sondern in Stavewise.',
+    waysGuide: 'Anleitung für Android',
+    fullText: 'Die Grundlagen und Level 1 bis 9 sind frei. Die Vollversion mit allen 65 Leveln und dem Sandkasten kaufst du einmal, im App Store oder in Google Play: kein Abo, keine Werbung.',
+    pianoAnswer: 'Wenn es eine USB-Buchse „USB to Host“ hat oder Bluetooth-MIDI, sehr wahrscheinlich. Für USB brauchst du je nach Gerät noch einen Adapter. Ein akustisches Klavier geht nicht.',
+    costAnswer: 'Level 1 bis 9 sind kostenlos, ebenso Statistik, Streak und Erinnerung. Die Vollversion kaufst du einmal, im App Store oder in Google Play; der Kauf gilt nur in diesem Store. Kein Abo, keine Werbung.',
+    devicesAnswer: 'iPhone und iPad ab iOS 18.5, Android-Phones und -Tablets ab Android 12. Das Phone hältst du quer, das Tablet in beide Richtungen.',
+    faqQuestion: 'Gibt es Stavewise für iPhone und iPad?',
+    faqAnswer: 'Ja, du kannst es im App Store vorbestellen. Das kostet nichts, und am Erscheinungstag bekommst du eine Mitteilung.',
+    faqLink: 'Im App Store vorbestellen',
+    ctaText: 'Stavewise trainiert Notenlesen an deinem E-Piano: Melodien mit beiden Händen, für iPhone, iPad und Android, per USB oder Bluetooth-MIDI.',
+    trademark: 'Apple, das Apple-Logo, iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und weiteren Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
+    footBeta: 'Offener Test und Beta',
+    iosHeading: 'Beta für iPhone und iPad',
+    iosLead1: 'Stavewise für iPhone und iPad kannst du',
+    iosLeadLink: 'im App Store vorbestellen',
+    iosLead2: '. Bis es erscheint, läuft es als offene Beta über TestFlight, Apples App für Betas.',
+    step1: 'TestFlight aus dem App Store installieren.',
+    step2: 'Den Beta-Link auf dem iPhone oder iPad öffnen.',
+    step3: 'Klavier verbinden, per USB oder Bluetooth-MIDI.',
+    linkButton: 'Beta-Link öffnen',
+    linkNote: 'iPhone und iPad · ab iOS 18.5',
+    whatHeading: 'Was die Beta heißt',
+    what1: 'Die Vollversion kostet in der Beta nichts; der Kauf gilt nicht für den App Store.',
+    what2: 'Ein Beta-Stand läuft nach 90 Tagen ab; neue kommen über TestFlight.',
+    feedbackBefore: 'Rückmeldung in TestFlight oder an',
+    feedbackAfter: ', am besten mit Piano-Modell.',
+    metaTitle: 'Stavewise: Noten lesen lernen am E-Piano (iPhone, iPad, Android)',
+    metaDescription: 'Stavewise trainiert Notenlesen am E-Piano: Melodien mit beiden Händen, für iPhone, iPad und Android, per USB oder Bluetooth-MIDI. Kein Abo, offline.',
+    betaTitle: 'Offener Test und Beta | Stavewise',
+    betaDescription: 'Stavewise schon jetzt ausprobieren: auf Android im offenen Test bei Google Play, auf iPhone und iPad als Beta über TestFlight. Level 1 bis 9 sind frei.',
+    ogSubline: 'Am E-Piano · iPhone, iPad, Android',
+  },
+  en: {
+    appleNote: 'iPhone and iPad',
+    pillApple: 'App Store',
+    pillPlay: 'Google Play',
+    pillPre: 'Pre-order on the App Store',
+    subline: 'Melodies with both hands, on your own digital piano. For iPhone, iPad and Android, via USB or Bluetooth MIDI.',
+    devicesLabel: 'Devices',
+    usbStep2: 'A USB-B to USB-C cable, or a USB-A cable with an adapter: OTG for Android, Apple’s camera adapter for an iPhone with Lightning. Charge-only cables don’t work.',
+    btStep2: 'Don’t pair it in your device’s settings, pair it in Stavewise.',
+    waysGuide: 'Guide for Android',
+    fullText: 'The basics and levels 1 to 9 are free. The full version with all 65 levels and the sandbox is a one-time purchase on the App Store or Google Play: no subscription, no ads.',
+    pianoAnswer: 'If it has a “USB to Host” port or Bluetooth MIDI, very likely. For USB you may also need an adapter, depending on your device. An acoustic piano won’t work.',
+    costAnswer: 'Levels 1 to 9 are free, and so are statistics, streak and reminders. The full version is a one-time purchase on the App Store or Google Play and only counts in that store. No subscription, no ads.',
+    devicesAnswer: 'iPhone and iPad with iOS 18.5 or newer, Android phones and tablets with Android 12 or newer. You hold the phone in landscape, the tablet either way.',
+    faqQuestion: 'Is there Stavewise for iPhone and iPad?',
+    faqAnswer: 'Yes, you can pre-order it on the App Store. It costs nothing, and you get a notification on release day.',
+    faqLink: 'Pre-order on the App Store',
+    ctaText: 'Stavewise trains sight-reading on your own digital piano: short melodies with both hands, on iPhone, iPad and Android, over USB or Bluetooth MIDI.',
+    trademark: 'Apple, the Apple logo, iPhone, iPad and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.',
+    footBeta: 'Early access and beta',
+    iosHeading: 'Beta for iPhone and iPad',
+    iosLead1: 'You can',
+    iosLeadLink: 'pre-order Stavewise for iPhone and iPad on the App Store',
+    iosLead2: '. Until it’s out, it runs as an open beta through TestFlight, Apple’s app for betas.',
+    step1: 'Install TestFlight from the App Store.',
+    step2: 'Open the beta link on your iPhone or iPad.',
+    step3: 'Connect your piano, via USB or Bluetooth MIDI.',
+    linkButton: 'Open the beta link',
+    linkNote: 'iPhone and iPad · iOS 18.5 or newer',
+    whatHeading: 'What the beta means',
+    what1: 'The full version costs nothing in the beta; the purchase does not count for the App Store.',
+    what2: 'A beta build expires after 90 days; new ones arrive through TestFlight.',
+    feedbackBefore: 'Feedback in TestFlight or to',
+    feedbackAfter: ', ideally with your piano model.',
+    metaTitle: 'Stavewise: Sight reading app for piano (iPhone, iPad, Android)',
+    metaDescription: 'Stavewise trains sight reading on your digital piano: melodies with both hands, for iPhone, iPad and Android, via USB or Bluetooth MIDI. No subscription, offline.',
+    betaTitle: 'Early access and beta | Stavewise',
+    betaDescription: 'Try Stavewise now: on Android in early access on Google Play, on iPhone and iPad as a beta through TestFlight. Levels 1 to 9 are free.',
+    ogSubline: 'Digital piano · iPhone, iPad, Android',
+  },
+};
+
+// Android in production (launch § 15.8 "Zur Produktion"): these texts do not exist yet and are
+// not part of this ticket. INVENTED placeholders (taken over from drawing/website-ios-beta).
+const FUTURE = {
+  de: { pillProd: 'Jetzt in Google Play', footBeta: 'Beta', prodLabel: 'Beta', prodHeading: 'Stavewise vorab testen' },
+  en: { pillProd: 'Now on Google Play', footBeta: 'Beta', prodLabel: 'Beta', prodHeading: 'Try Stavewise early' },
+};
+
+// Markers the agent names to Leo (bildschirm-zeichnen.md → Vorlage).
+const MARKERS = [
+  'PLATZHALTER: Das Vorbestell-Badge ist nachgestellt (Maße des Originals, ohne Apple-Logo). Die Originaldatei liegt hinter Apples Lizenzvereinbarung; die Seite nutzt später die unveränderte Datei. Der deutsche Wortlaut auf dem Badge ist angenommen.',
+  'Apples Regeln (Marketing Guidelines): App-Store-Badge zuerst in der Reihe, schwarz neben fremden Badges, mindestens 40 px hoch, ein Viertel der Höhe frei. Deshalb steht es vor dem Play-Badge.',
+  'INVENTED: Pille im Kopf mit zwei kurzen Links „App Store“ und „Google Play“. Hohles Quadrat: zum Vorbestellen; gefülltes Quadrat: jetzt zu haben.',
+  'INVENTED: Notiz „iPhone und iPad“ unter dem Apple-Badge, als Gegenstück zu „Android · offener Test“. In Produktion fallen beide Notizen weg.',
+  'INVENTED: Kennzahl „Geräte“ mit zwei Zeilen, so hoch wie die Werte daneben.',
+  'INVENTED (über das Ticket hinaus): „Zwei Wege zum Klavier“ und „Passt mein Klavier?“ nannten nur Android (OTG, Android-Einstellungen). Der Link zur Anleitung sagt jetzt, dass sie für Android ist.',
+  'INVENTED: „der Kauf gilt nur in diesem Store“ unter „Was kostet Stavewise?“ (Kauf-Übertragung gibt es nicht).',
+  'INVENTED: Der Fuß-Link heißt „Offener Test und Beta“, weil der Weg zur iOS-Beta jetzt nur noch dort beginnt.',
+  'INVENTED: Der Ruf zur Handlung der Ratgeber verliert den Satz „Gerade läuft der offene Test“; die Notiz unter dem Play-Badge sagt es schon.',
+  'INVENTED: Zustand „Suche und Vorschau“: Titel, Beschreibung, Zeile im Vorschaubild und ein neuer Eintrag MobileApplication in den strukturierten Daten. Die Ratgeber-Titel bleiben auf Android (Folgekarte iOS-Release).',
+  'Offen für die Spec: „Vollversion kostenlos“ für Lehrer:innen geht auf iOS erst nach dem Erscheinen (Angebotscodes); der Text ist unverändert. Die Zielseiten der Meta-Anzeigen (/de/start/…) sind Kopien der Startseite und bekämen das Apple-Badge mit.',
+  'INVENTED (Platzhalter, nicht Teil des Tickets): Android in Produktion. /beta mit Kopf „Beta / Stavewise vorab testen“, Fuß-Link „Beta“.',
+  'Zur Zeichnung: Alle geänderten Fragen sind aufgeklappt, auf der Seite ist nur die erste offen. Screenshots sind leere Rahmen, die Hero-Partitur ist ihr Standbild.',
+];
+
+// ---------------------------------------------------------------------------------------------
+// Texts of the site, verbatim from src/texts/ at 3131f21. Not retouched here.
+// ---------------------------------------------------------------------------------------------
+const HOME = {
+  de: {
+    title: 'Stavewise: Noten lesen lernen am E-Piano, App für Android',
+    description: 'Stavewise trainiert Notenlesen am E-Piano: Melodien mit beiden Händen, für Android, per USB oder Bluetooth-MIDI. Kein Abo, offline.',
+    heading: 'Noten lesen lernen, indem du sie spielst.',
+    headingItalic: 'indem du sie spielst.',
+    subline: 'Melodien mit beiden Händen, an deinem E-Piano. Für Android, per USB oder Bluetooth-MIDI.',
+    heroAlt: 'Übung in B-Dur mit Tonart-Leiste, Akkorde in beiden Händen',
+    scoreLabel: 'Notenbeispiel in B-Dur, beide Hände: Die Markierung wartet auf jeder Note, bis die richtigen Tasten gedrückt sind. Richtig gespielte Noten werden grün, ein Fehlgriff erscheint rot.',
+    readouts: [
+      { label: 'Level', value: '65', note: 'vom ersten Schlüssel bis Moll mit Umkehrungen' },
+      { label: 'Frei', value: '1–9', note: 'Level ohne Kauf, dazu Grundlagen, Statistik und Streak' },
+      { label: 'Android', value: '12+', note: 'Phone quer, Tablet in beide Richtungen' },
+      { label: 'Konto', value: 'keines', spelled: true, note: 'offline, die App schickt nichts an uns' },
+    ],
+    sheetTitle: 'Was Stavewise macht',
+    sheet: [
+      ['Was du liest', 'Melodien mit Kadenz'],
+      ['Vorwissen', 'keines, die Grundlagen fangen bei den Tasten an'],
+      ['Notensystem', 'Klaviersystem ab Tag 1'],
+      ['Wie du antwortest', 'am E-Piano, per MIDI'],
+      ['Bezahlen', 'einmal, kein Abo'],
+      ['Notennamen', 'deutsch mit H und B'],
+    ],
+    shotsTitle: 'So sieht es aus',
+    shotAlts: {
+      basics: 'Grundlagen, Einheit 6 „Das G im Violinschlüssel“: Noten im Klaviersystem, darüber eine beschriftete Klaviatur und die Rückmeldung „Richtig: das G.“',
+      exercise: 'Übung im Klaviersystem mitten in der Phrase, gespielte Noten grün',
+      statistics: 'Statistik, Ansicht Lösezeit: ein Punkt je Übung über Level 1 bis 8, die Kurve fällt von 2,6 s in der ersten auf 1,6 s in der letzten Woche',
+    },
+    shotCaptions: {
+      basics: 'Grundlagen: von den Tasten zu den ersten Noten.',
+      exercise: 'Mitten in der Phrase: gespielte Noten werden grün.',
+      statistics: 'Deine Lösezeit, Übung für Übung.',
+    },
+    waysTitle: 'Zwei Wege zum Klavier',
+    ways: [
+      {
+        title: 'Mit USB-Kabel',
+        tag: 'die meisten Digitalpianos',
+        steps: [
+          'Am Klavier die Buchse „USB to Host“ suchen, meist eckig (Typ B).',
+          'Ein Kabel USB-B auf USB-C, oder ein USB-A-Kabel mit OTG-Adapter. Reine Ladekabel gehen nicht.',
+          'Klavier einschalten. Es erscheint von selbst.',
+        ],
+      },
+      {
+        title: 'Über Bluetooth-MIDI',
+        tag: 'z. B. Roland, Kawai',
+        steps: [
+          'Bluetooth am Klavier einschalten.',
+          'Nicht in den Android-Einstellungen koppeln: Stavewise findet das Klavier selbst.',
+          'Das Klavier in der Liste antippen.',
+        ],
+      },
+    ],
+    fullLabel: 'Vollversion',
+    fullWell: 'einmal',
+    fullText: 'Die Grundlagen und Level 1 bis 9 sind frei. Die Vollversion mit allen 65 Leveln und dem Sandkasten kaufst du einmal in Google Play: kein Abo, keine Werbung.',
+    teacherLabel: 'Für Klavierlehrer:innen',
+    teacherTitle: 'Vollversion kostenlos',
+    teacherBefore: 'Wenn du unterrichtest, schreib an',
+    teacherAfter: '; du bekommst einen Code.',
+    questionsTitle: 'Fragen',
+    questions: [
+      {
+        question: 'Passt mein Klavier?',
+        answers: [
+          'Wenn es eine USB-Buchse „USB to Host“ hat oder Bluetooth-MIDI, sehr wahrscheinlich. Für USB brauchst du zusätzlich einen OTG-Adapter für dein Phone oder Tablet. Ein akustisches Klavier geht nicht.',
+        ],
+      },
+      {
+        question: 'Ich kann noch gar keine Noten lesen. Geht das?',
+        answers: [
+          'Ja. Die Grundlagen beginnen bei den schwarzen Tasten: In sieben kurzen Einheiten findest du das mittlere C und liest C und G im Violinschlüssel. Danach geht es mit Level 1 weiter. Die Grundlagen sind kostenlos.',
+        ],
+      },
+      {
+        question: 'Was kostet Stavewise?',
+        answers: [
+          'Level 1 bis 9 sind kostenlos, ebenso Statistik, Streak und Erinnerung. Die Vollversion kaufst du einmal in Google Play. Kein Abo, keine Werbung.',
+        ],
+      },
+      {
+        question: 'Brauche ich ein Konto oder Internet?',
+        answers: ['Nein. Stavewise läuft offline, braucht kein Konto und schickt nichts an uns.'],
+      },
+      {
+        question: 'Welche Geräte?',
+        answers: ['Android-Phones und -Tablets ab Android 12. Das Phone hältst du quer, das Tablet in beide Richtungen.'],
+      },
+      {
+        question: 'Gibt es Stavewise für iPhone?',
+        answers: ['Nein, nur für Android.'],
+      },
+      // Open test (launch § 15.8 Nr. 3); goes away at production (§ 12.2 step 14).
+      {
+        question: 'Was heißt Early Access?',
+        answers: [
+          'Stavewise ist in Google Play im offenen Test, bevor es offiziell startet. Jede:r kann es installieren, ohne Einladung. Die Vollversion ist ein normaler Kauf und bleibt dir auch nach dem Start. Bewertungen gehen bis dahin privat an uns statt öffentlich in den Store.',
+        ],
+        link: { text: 'Mehr zum offenen Test', page: 'beta' },
+      },
+    ],
+    waysGuide: 'Ausführliche Anleitung',
+    moreLabel: 'Mehr dazu',
+    moreConnect: 'E-Piano mit Android verbinden',
+    moreCable: 'Welches Kabel: USB to Host und OTG',
+  },
+  en: {
+    title: 'Stavewise: Sight reading app for your digital piano (Android)',
+    description: 'Stavewise trains sight reading on your digital piano: melodies with both hands, for Android, via USB or Bluetooth MIDI. No subscription, offline.',
+    heading: 'Learn to read music by playing it.',
+    headingItalic: 'by playing it.',
+    subline: 'Melodies with both hands, on your own digital piano. For Android, via USB or Bluetooth MIDI.',
+    heroAlt: 'Exercise in B-flat major with the key strip, chords in both hands',
+    scoreLabel: 'Score in B-flat major, both hands: the playhead waits on each note until the right keys are pressed. Notes played correctly turn green, a wrong key shows in red.',
+    readouts: [
+      { label: 'Levels', value: '65', note: 'from the first clef to minor with inversions' },
+      { label: 'Free', value: '1–9', note: 'levels without buying, plus the basics, statistics and streak' },
+      { label: 'Android', value: '12+', note: 'phone in landscape, tablet either way' },
+      { label: 'Account', value: 'none', spelled: true, note: 'offline, the app sends nothing to us' },
+    ],
+    sheetTitle: 'What Stavewise does',
+    sheet: [
+      ['What you read', 'melodies with a cadence'],
+      ['Experience', 'none, the basics start at the keys'],
+      ['Staff', 'grand staff from day one'],
+      ['How you answer', 'on your digital piano, via MIDI'],
+      ['Paying', 'once, no subscription'],
+    ],
+    shotsTitle: 'What it looks like',
+    shotAlts: {
+      basics: 'Basics, unit 6 “G in the treble clef”: notes on the grand staff, a labelled keyboard beside them and the feedback “Right: G.”',
+      exercise: 'Exercise on the grand staff in the middle of a phrase, played notes in green',
+      statistics: 'Statistics, solve time view: one dot per exercise across levels 1 to 8, the curve falls from 2.6 s in the first week to 1.6 s in the last',
+    },
+    shotCaptions: {
+      basics: 'Basics: from the keys to your first notes.',
+      exercise: 'Mid-phrase: played notes turn green.',
+      statistics: 'Your solve time, exercise by exercise.',
+    },
+    waysTitle: 'Two ways to your piano',
+    ways: [
+      {
+        title: 'With a USB cable',
+        tag: 'most pianos',
+        steps: [
+          'Find the “USB to Host” port on the piano, usually square (type B).',
+          'A USB-B to USB-C cable, or a USB-A cable with an OTG adapter. Charge-only cables don’t work.',
+          'Switch the piano on. It shows up by itself.',
+        ],
+      },
+      {
+        title: 'With Bluetooth MIDI',
+        tag: 'e.g. Roland, Kawai',
+        steps: [
+          'Turn on Bluetooth on the piano.',
+          'Don’t pair it in Android’s settings: Stavewise finds the piano itself.',
+          'Tap the piano in the list.',
+        ],
+      },
+    ],
+    fullLabel: 'Full version',
+    fullWell: 'once',
+    fullText: 'The basics and levels 1 to 9 are free. The full version with all 65 levels and the sandbox is a one-time purchase in Google Play: no subscription, no ads.',
+    teacherLabel: 'For piano teachers',
+    teacherTitle: 'Full version for free',
+    teacherBefore: 'If you teach, write to',
+    teacherAfter: '; you’ll get a code.',
+    questionsTitle: 'Questions',
+    questions: [
+      {
+        question: 'Will my piano work?',
+        answers: [
+          'If it has a “USB to Host” port or Bluetooth MIDI, very likely. For USB you also need an OTG adapter for your phone or tablet. An acoustic piano won’t work.',
+        ],
+      },
+      {
+        question: 'I can’t read music at all yet. Can I still start?',
+        answers: [
+          'Yes. The basics start at the black keys: in seven short units you find middle C and read C and G in the treble clef. Then you carry on with level 1. The basics are free.',
+        ],
+      },
+      {
+        question: 'What does Stavewise cost?',
+        answers: [
+          'Levels 1 to 9 are free, and so are statistics, streak and reminders. The full version is a one-time purchase in Google Play. No subscription, no ads.',
+        ],
+      },
+      {
+        question: 'Do I need an account or internet?',
+        answers: ['No. Stavewise works offline, needs no account and sends nothing to us.'],
+      },
+      {
+        question: 'Which devices?',
+        answers: ['Android phones and tablets running Android 12 or newer. You hold the phone in landscape, the tablet either way.'],
+      },
+      {
+        question: 'Is there Stavewise for iPhone?',
+        answers: ['No, only for Android.'],
+      },
+      // Open test (launch § 15.8 Nr. 3); goes away at production (§ 12.2 step 14).
+      {
+        question: 'What does early access mean?',
+        answers: [
+          'Stavewise is in open testing on Google Play before its official launch. Anyone can install it, no invitation needed. The full version is a regular purchase and stays yours after launch. Until then, reviews go privately to us instead of publicly to the store.',
+        ],
+        link: { text: 'More about early access', page: 'beta' },
+      },
+    ],
+    // English link texts from spec stavewise#713, open question 2.
+    waysGuide: 'Step-by-step guide',
+    moreLabel: 'More',
+    moreConnect: 'Connect a digital piano to Android',
+    moreCable: 'Which cable: USB to Host and OTG',
+  },
+};
+const LAYOUT = {
+  de: {
+    homeLabel: 'Stavewise Startseite',
+    playLink: 'Early Access in Google Play',
+    company: 'Ein Produkt der Mind the Brain FlexCo, Innsbruck',
+    trademark: 'Google Play und das Google Play-Logo sind Marken von Google LLC.',
+    footerNavLabel: 'Weitere Seiten',
+    beta: 'Offener Test',
+    impressum: 'Impressum',
+    privacy: 'Datenschutz',
+    otherLanguage: 'English',
+    guidesLabel: 'Ratgeber',
+    guideGroups: [
+      {
+        name: 'Technik',
+        guides: [
+          ['connect', 'E-Piano mit Android verbinden'],
+          ['cable', 'Welches Kabel: USB to Host und OTG'],
+        ],
+      },
+      {
+        name: 'Noten lesen',
+        guides: [
+          ['bassClef', 'Bassschlüssel lesen lernen'],
+          ['bothHands', 'Noten lesen mit beiden Händen'],
+        ],
+      },
+      { name: 'App', guides: [['app', 'Noten lesen lernen mit App']] },
+    ],
+  },
+  en: {
+    homeLabel: 'Stavewise home',
+    playLink: 'Early access on Google Play',
+    company: 'A product of Mind the Brain FlexCo, Innsbruck',
+    trademark: 'Google Play and the Google Play logo are trademarks of Google LLC.',
+    footerNavLabel: 'More pages',
+    beta: 'Early access',
+    impressum: 'Legal notice',
+    privacy: 'Privacy policy',
+    otherLanguage: 'Deutsch',
+    // Group names from spec stavewise#713, open question 1.
+    guidesLabel: 'Guides',
+    guideGroups: [
+      {
+        name: 'Setup',
+        guides: [
+          ['connect', 'Connect a digital piano to Android'],
+          ['cable', 'Which cable: USB to Host and OTG'],
+        ],
+      },
+      {
+        name: 'Reading music',
+        guides: [
+          ['bassClef', 'How to read bass clef'],
+          ['bothHands', 'Reading treble and bass clef together'],
+        ],
+      },
+      { name: 'App', guides: [['app', 'Sight reading app for Android']] },
+    ],
+  },
+};
+const BETA = {
+  de: {
+    title: 'Offener Test | Stavewise',
+    description:
+      'Stavewise ist in Google Play im offenen Test: für alle installierbar, ohne Einladung, Level 1 bis 9 frei. Für den geschlossenen Test suchen wir weiter Tester:innen fürs Testteam.',
+    label: 'Offener Test',
+    heading: 'Stavewise ist im offenen Test',
+    lead: 'Bevor Stavewise offiziell in Google Play startet, ist es für alle als Early Access zu haben. Du installierst es ganz normal aus Google Play, ohne Anmeldung und ohne Einladung.',
+    whatHeading: 'Was das für dich heißt',
+    what: [
+      'Level 1 bis 9 sind frei, die Vollversion kaufst du einmal. Der Kauf ist echt und bleibt dir nach dem Start.',
+      'Google Play zeigt Stavewise als Early Access. Bewertungen gehen bis zum Start privat an uns, nicht öffentlich in den Store.',
+      'Updates kommen über Google Play wie bei jeder App.',
+    ],
+    feedbackBefore: 'Klappt etwas nicht, oder fehlt dir etwas? Schreib an',
+    feedbackAfter: '; mit Piano-Modell und Gerät helfen wir am schnellsten.',
+    teamHeading: 'Ins Testteam',
+    team: 'Für den geschlossenen Test suchen wir weiter Tester:innen mit möglichst verschiedenen Pianos und Geräten. Du übst etwa eine halbe Stunde, füllst einen Fragebogen aus (etwa 10 Minuten) und bekommst als Dank die Vollversion dauerhaft kostenlos.',
+    formButton: 'Zum Bewerbungsformular',
+    privacyBefore:
+      'Das Formular liegt bei Microsoft Forms. Wofür wir deine Angaben nutzen und wann wir sie löschen: ',
+    privacyLink: 'Datenschutz, Teil B',
+    privacyAfter: '.',
+  },
+  en: {
+    title: 'Early access | Stavewise',
+    description:
+      'Stavewise is in early access on Google Play: anyone can install it, no invitation, levels 1 to 9 free. For the closed test we are still looking for testers to join the test team.',
+    label: 'Early access',
+    heading: 'Stavewise is in early access',
+    lead: 'Before Stavewise officially launches on Google Play, anyone can get it as early access. You install it from Google Play like any other app, no sign-up, no invitation.',
+    whatHeading: 'What that means for you',
+    what: [
+      'Levels 1 to 9 are free, the full version is a one-time purchase. The purchase is real and stays yours after launch.',
+      'Google Play shows Stavewise as early access. Until launch, reviews go privately to us, not publicly to the store.',
+      'Updates come through Google Play like for any app.',
+    ],
+    feedbackBefore: 'Something not working, or something missing? Write to',
+    feedbackAfter: '; your piano model and device help us most.',
+    teamHeading: 'Join the test team',
+    team: 'For the closed test we are still looking for testers with as many different pianos and devices as possible. You practise for about half an hour, fill in a questionnaire (about 10 minutes) and get the full version for free, for good, as a thank-you.',
+    formButton: 'Go to the application form',
+    privacyBefore:
+      'The form is hosted by Microsoft Forms. What we use your details for and when we delete them: ',
+    privacyLink: 'privacy policy, part B',
+    privacyAfter: '.',
+  },
+};
+const PLAY = {
+  de: { badgeAlt: 'Jetzt bei Google Play', note: 'Android · offener Test' },
+  en: { badgeAlt: 'Get it on Google Play', note: 'Android · early access' },
+};
+const GUIDE_SHARED = {
+  de: {
+    author: 'Leonard Guelmino',
+    portraitAlt: 'Porträt von Leonard Guelmino',
+    bylinePrefix: 'Von',
+    updatedPrefix: 'Stand',
+    answerLabel: 'Kurz gesagt',
+    disclosure: 'Offen gesagt: Ich habe Stavewise entwickelt, eine App zum Notenlesen am E-Piano.',
+    questionsHeading: 'Fragen',
+    ctaLabel: 'Stavewise',
+    ctaTitle: 'Noten lesen lernen, indem du sie spielst',
+    ctaText:
+      'Stavewise trainiert Notenlesen an deinem E-Piano: Melodien mit beiden Händen, für Android, per USB oder Bluetooth-MIDI. Gerade läuft der offene Test.',
+    authorLabel: 'Über den Autor',
+    authorText:
+      'Ich bin Leonard Guelmino. Als Kind habe ich fünf Jahre Klavier gespielt, seit 2025 spiele ich als Erwachsener wieder. Das Notenlesen war dabei mein Engpass. Als Informatiker habe ich mir Stavewise gebaut, zuerst für mich, und teile es jetzt.',
+    homeLead: 'Mehr über die App:',
+    homeLink: 'Stavewise',
+  },
+  en: {
+    author: 'Leonard Guelmino',
+    portraitAlt: 'Portrait of Leonard Guelmino',
+    bylinePrefix: 'By',
+    updatedPrefix: 'Updated',
+    answerLabel: 'In short',
+    disclosure: 'Full disclosure: I built Stavewise, an app for learning to read music on a digital piano.',
+    questionsHeading: 'Questions',
+    ctaLabel: 'Stavewise',
+    ctaTitle: 'Learn to read music by playing it',
+    ctaText:
+      'Stavewise trains sight-reading on your own digital piano: short melodies with both hands, on Android, over USB or Bluetooth MIDI. It is in early access right now.',
+    authorLabel: 'About the author',
+    authorText:
+      "I'm Leonard Guelmino. I played piano for five years as a child and came back to it as an adult in 2025. Reading music was what held me back, so, being a software developer, I built Stavewise for myself first and now I'm sharing it.",
+    homeLead: 'More about the app:',
+    homeLink: 'Stavewise',
+  },
+};
+// Guide page 3 (src/texts/guides/bassClef.ts): only its head, the body is left out.
+const GUIDE = {
+  de: { heading: 'Bassschlüssel lesen lernen', headingSub: 'die linke Hand am Klavier' },
+  en: { heading: 'How to read bass clef on piano', headingSub: 'notes for the left hand' },
+};
+const UPDATED = 'November 2026';
+const SUPPORT_MAIL = 'support@stavewise.app';
+const BADGE = {
+  de: 'data:image/svg+xml;base64,__B64:public/badges/google-play-de.svg__',
+  en: 'data:image/svg+xml;base64,__B64:public/badges/google-play-en.svg__',
+};
+const OG = {
+  de: 'data:image/png;base64,__B64:public/og/stavewise-de.png__',
+  en: 'data:image/png;base64,__B64:public/og/stavewise-en.png__',
+};
+const WORDMARK = document.getElementById('tpl-wordmark').innerHTML;
+const SCORE = document.getElementById('tpl-score').innerHTML;
+
+// ---------------------------------------------------------------------------------------------
+// Viewports, states
+// ---------------------------------------------------------------------------------------------
+// fold: the height of the first screen without the browser's bars, marked beside the page.
+const SIZES = {
+  phone:   { label:'Handy 390',    w:390,  fold:664 },
+  desktop: { label:'Desktop 1440', w:1440, fold:800 },
+  narrow:  { label:'Schmal 360',   w:360,  fold:560 },
+};
+
+const STATES = [
+  { id:'rest',       label:'Startseite · offener Test',                  page:'home',  android:'open' },
+  { id:'home-prod',  label:'Startseite · Android in Produktion',         page:'home',  android:'prod' },
+  { id:'beta-open',  label:'/beta · offener Test',                       page:'beta',  android:'open' },
+  { id:'beta-prod',  label:'/beta · Android in Produktion',              page:'beta',  android:'prod' },
+  { id:'guide-open', label:'Ratgeber, Ruf zur Handlung · offener Test',  page:'guide', android:'open' },
+  { id:'guide-prod', label:'Ratgeber, Ruf zur Handlung · Produktion',    page:'guide', android:'prod' },
+  { id:'search',     label:'Suche und Vorschau',                         page:'search', android:'open' },
+];
+
+const CONTROL_DEFS = [
+  { group:'Jede Seite', key:'pill', label:'Pille im Kopf', options:[ ['two','App Store und Google Play'], ['pre','ein Link: Im App Store vorbestellen'], ['play','nur Google Play (wie heute)'] ] },
+  { group:'Startseite', key:'notes', label:'Notizen unter den Badges', options:[ ['both','unter beiden'], ['play','nur unter dem Play-Badge'] ] },
+  { group:'Startseite', key:'readout', label:'Kennzahl', options:[ ['pair','eine Zelle, zwei Systeme'], ['five','fünf Zellen'], ['swap','iOS statt „Konto“'] ] },
+  { group:'Ratgeber', key:'guide', label:'Ruf zur Handlung', options:[ ['same','beide Badges'], ['play','nur das Play-Badge'] ] },
+  { group:'/beta', key:'betaStore', label:'Vorbestellung im iOS-Abschnitt', options:[ ['link','Link im Satz'], ['badge','Apple-Badge'], ['none','nur erwähnt'] ] },
+];
+
+const PRESETS = {
+  'Stand Runde 1': { ...DEFAULTS },
+  'Kopf wie heute': { ...DEFAULTS, pill:'play' },
+  'Vorbestellung laut': { ...DEFAULTS, pill:'pre', betaStore:'badge' },
+  'Fünf Kennzahlen': { ...DEFAULTS, readout:'five' },
+};
+
+// ---------------------------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------------------------
+const ZOOMS = ['50', '60', '75', '100'];
+const view = { state:'rest', scheme:'light', size:'desktop', lang:'de', cut:'all', zoom:60, bare:false };
+const state = { ...DEFAULTS };
+const copy = { de:{ ...COPY_DEFAULTS.de }, en:{ ...COPY_DEFAULTS.en } };
+let note = '';
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('state') && STATES.some(s => s.id === p.get('state'))) view.state = p.get('state');
+  if (['light','dark'].includes(p.get('scheme'))) view.scheme = p.get('scheme');
+  if (SIZES[p.get('size')]) view.size = p.get('size');
+  if (['de','en'].includes(p.get('lang'))) view.lang = p.get('lang');
+  if (['all','changed'].includes(p.get('cut'))) view.cut = p.get('cut');
+  if (p.get('zoom')) view.zoom = +p.get('zoom');
+  view.bare = p.get('bare') === '1';
+  for (const d of CONTROL_DEFS) if (d.options.some(o => o[0] === p.get(d.key))) state[d.key] = p.get(d.key);
+}
+function writeHash() {
+  const p = new URLSearchParams({ state:view.state, scheme:view.scheme, size:view.size, lang:view.lang, cut:view.cut, zoom:view.zoom });
+  if (view.bare) p.set('bare', '1');
+  history.replaceState(null, '', '#' + p.toString());
+}
+
+// ---------------------------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------------------------
+const sz = () => SIZES[view.size];
+const T = k => copy[view.lang][k];
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+// An editable text of COPY_DEFAULTS, retouched in place.
+const E = key => `<span data-k="${key}" contenteditable="plaintext-only" spellcheck="false">${esc(T(key))}</span>`;
+const skip = text => `<div class="zz-skip">${esc(text)}</div>`;
+const mail = () => `<a class="mono" href="#">${SUPPORT_MAIL}</a>`;
+
+// ---------------------------------------------------------------------------------------------
+// Shared parts: header (Base.astro), the store rows, footer (Base.astro)
+// ---------------------------------------------------------------------------------------------
+function header(st) {
+  const L = LAYOUT[view.lang];
+  const link = (led, text) => `<a class="play-link" href="#"><span class="led${led}"></span>${text}</a>`;
+  const right = state.pill === 'two' ? `<div class="pills">${link(' pre', E('pillApple'))}${link('', E('pillPlay'))}</div>`
+    : state.pill === 'pre' ? link(' pre', E('pillPre'))
+    : link('', esc(st.android === 'open' ? L.playLink : FUTURE[view.lang].pillProd));
+  return `<header class="wrap bar"><a class="home-link" href="#">${WORDMARK}</a>${right}</header>`;
+}
+
+// The Play badge (PlayBadge.astro, play.ts) and, before it, Apple's pre-order badge (stand-in).
+const playBadge = () => `<a class="play-badge" href="#"><img src="${BADGE[view.lang]}" alt="${esc(PLAY[view.lang].badgeAlt)}" width="162" height="48"></a>`;
+const APPLE = { de: ['Vorbestellen im', 'App Store'], en: ['Pre-order on the', 'App Store'] };
+const appleBadge = () => `<a class="apple-badge" href="#"><i></i><span><small>${APPLE[view.lang][0]}</small><b>${APPLE[view.lang][1]}</b></span></a>`;
+function stores(st, withApple = true) {
+  const open = st.android === 'open';
+  const appleNote = open && state.notes === 'both' ? `<span class="cta-note">${E('appleNote')}</span>` : '';
+  const playNote = open ? `<span class="cta-note">${esc(PLAY[view.lang].note)}</span>` : '';
+  return `<div class="stores">${withApple ? `<div class="store">${appleBadge()}${appleNote}</div>` : ''}<div class="store">${playBadge()}${playNote}</div></div>`;
+}
+
+function footer(st, page) {
+  const L = LAYOUT[view.lang];
+  const groups = L.guideGroups.map(g => `<div class="group"><span class="group-name">${esc(g.name)}</span><ul>${g.guides.map(([id, text]) => `<li>${id === page ? `<span aria-current="page">${esc(text)}</span>` : `<a href="#">${esc(text)}</a>`}</li>`).join('')}</ul></div>`).join('');
+  return `<footer class="foot" data-sec="foot">
+    <nav class="wrap guides"><span class="label">${esc(L.guidesLabel)}</span>${groups}</nav>
+    <div class="wrap">
+      <div class="brand">${WORDMARK}<span>${esc(L.company)}</span><p class="trademark">${esc(L.trademark)} ${E('trademark')}</p></div>
+      <nav class="pages">
+        <a href="#">${st.android === 'open' ? E('footBeta') : esc(FUTURE[view.lang].footBeta)}</a>
+        <a href="#">${esc(L.impressum)}</a>
+        <a href="#">${esc(L.privacy)}</a>
+        <a class="mail" href="#">${SUPPORT_MAIL}</a>
+        <a href="#">${esc(L.otherLanguage)}</a>
+      </nav>
+    </div>
+  </footer>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Home page (HomePage.astro)
+// ---------------------------------------------------------------------------------------------
+function homePage(st) {
+  const t = HOME[view.lang];
+  const lead = t.heading.slice(0, t.heading.length - t.headingItalic.length);
+  const section = (title, body, sec = '') => `<section class="section" ${sec ? `data-sec="${sec}"` : ''}><div class="section-head"><h2>${esc(title)}</h2></div>${body}</section>`;
+
+  const hero = `<section class="wrap hero" data-sec="hero"><div class="hero-lead"><h1>${esc(lead)}<em>${esc(t.headingItalic)}</em></h1><div class="hero-side"><p>${E('subline')}</p>${stores(st)}</div></div><div class="hero-score">${SCORE}</div></section>`;
+
+  // Readouts: the cell "Android 12+" becomes one cell for both systems (or one of the options).
+  const cell = (label, well, note, cls = '') => `<div class="readout"><span class="label">${label}</span><span class="well${cls}">${well}</span><small>${esc(note)}</small></div>`;
+  const R = t.readouts.map(r => cell(esc(r.label), esc(r.value), r.note, r.spelled ? ' word' : ''));
+  const ios = cell('iPhone, iPad', '18.5+', t.readouts[2].note), android = R[2];
+  const cells = state.readout === 'pair' ? [R[0], R[1], cell(E('devicesLabel'), '<span>iOS 18.5+</span><span>Android 12+</span>', t.readouts[2].note, ' pair'), R[3]]
+    : state.readout === 'five' ? [R[0], R[1], ios, android, R[3]] : [R[0], R[1], ios, android];
+  const readouts = `<section class="wrap" data-sec="readouts"><div class="readouts${state.readout === 'five' ? ' five' : ''}">${cells.join('')}</div></section>`;
+  const sheet = section(t.sheetTitle, `<div class="sheet-box"><table class="sheet"><tbody>${t.sheet.map(([what, answer]) => `<tr><th scope="row">${esc(what)}</th><td>${esc(answer)}</td></tr>`).join('')}</tbody></table></div>`);
+  const captions = [t.shotCaptions.basics, t.shotCaptions.exercise, t.shotCaptions.statistics];
+  const shots = section(t.shotsTitle, `<div class="shots">${captions.map((c, i) => `<figure><div class="panel"><div class="zz-shot">Screenshot ${i + 1}</div></div><figcaption><span class="num">${i + 1}</span> <span class="line">${esc(c)}</span></figcaption></figure>`).join('')}</div>`);
+  const ways = section(t.waysTitle, `<div class="ways">${t.ways.map((w, wi) => `<div class="card"><h3>${esc(w.title)} <span class="tag">${esc(w.tag)}</span></h3><ol>${w.steps.map((s, i) => `<li><span>${i === 1 ? E(wi === 0 ? 'usbStep2' : 'btStep2') : esc(s)}</span></li>`).join('')}</ol><a class="card-foot" href="#">${E('waysGuide')} <span aria-hidden="true">→</span></a></div>`).join('')}</div>
+    <div class="split"><div class="card price"><span class="label">${esc(t.fullLabel)}</span><span class="well">${esc(t.fullWell)}</span><p>${E('fullText')}</p></div><div class="card"><span class="label">${esc(t.teacherLabel)}</span><h3>${esc(t.teacherTitle)}</h3><p>${esc(t.teacherBefore)} ${mail()}${esc(t.teacherAfter)}</p></div></div>`, 'ways');
+
+  // Questions: four answers change (piano, cost, devices, iPhone); "Was heißt Early Access?" goes away at production.
+  const questions = t.questions.filter(q => st.android === 'open' || !(q.link && q.link.page === 'beta'));
+  const CHANGED = { 0:'pianoAnswer', 2:'costAnswer', 4:'devicesAnswer', 5:'faqAnswer' };
+  const faq = section(t.questionsTitle, `<div class="faq" data-sec="faq">${questions.map((q, i) => {
+    const ios = i === 5;
+    const answers = CHANGED[i] ? `<p>${E(CHANGED[i])}</p>` : q.answers.map(a => `<p>${esc(a)}</p>`).join('');
+    const more = i === 0 ? `<p class="more"><span class="label">${esc(t.moreLabel)}</span> <a href="#">${esc(t.moreConnect)}</a> <a href="#">${esc(t.moreCable)}</a></p>` : '';
+    const link = ios ? `<p class="more"><a href="#">${E('faqLink')}</a></p>` : q.link ? `<p class="more"><a href="#">${esc(q.link.text)}</a></p>` : '';
+    return `<details ${CHANGED[i] ? 'open' : ''}><summary>${ios ? E('faqQuestion') : esc(q.question)}</summary><div>${answers}${more}${link}</div></details>`;
+  }).join('')}</div>`);
+
+  const middle = (view.cut === 'changed' ? skip('Unverändert: „' + t.sheetTitle + '“ · Bilder') : sheet + shots) + ways;
+  return `<div class="home">${hero}${readouts}<div class="wrap">${middle}${faq}<div class="final" aria-hidden="true"></div></div></div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// /beta (BetaContent.astro) with the iOS section
+// ---------------------------------------------------------------------------------------------
+// As drawn for the beta (3816bf9); new is the first sentence, which points to the pre-order.
+function iosSection() {
+  const link = state.betaStore === 'link' ? `<a href="#">${E('iosLeadLink')}</a>` : E('iosLeadLink');
+  const lead = `<p>${E('iosLead1')} ${link}${E('iosLead2')}</p>${state.betaStore === 'badge' ? `<div class="btn-row">${appleBadge()}</div>` : ''}`;
+  const steps = `<ol><li>${E('step1')}</li><li>${E('step2')}</li><li>${E('step3')}</li></ol>`;
+  const button = `<div class="btn-row"><a class="btn btn-main plain" href="#">${E('linkButton')}</a><span class="cta-note">${E('linkNote')}</span></div>`;
+  const what = `<h3>${E('whatHeading')}</h3><ul><li>${E('what1')}</li><li>${E('what2')}</li><li>${E('feedbackBefore')} ${mail()}${E('feedbackAfter')}</li></ul>`;
+  return `<h2 id="ios" data-sec="ios">${E('iosHeading')}</h2>${lead}${steps}${button}${what}`;
+}
+
+function betaPage(st) {
+  const t = BETA[view.lang], F = FUTURE[view.lang];
+  const head = st.android === 'open'
+    ? `<span class="label">${esc(t.label)}</span><h1>${esc(t.heading)}</h1><p>${esc(t.lead)}</p><div class="btn-row">${playBadge()}</div><h2>${esc(t.whatHeading)}</h2><ul>${t.what.map(p => `<li>${esc(p)}</li>`).join('')}</ul><p>${esc(t.feedbackBefore)} ${mail()}${esc(t.feedbackAfter)}</p>`
+    : `<span class="label">${esc(F.prodLabel)}</span><h1>${esc(F.prodHeading)}</h1>`;
+  const team = `<h2>${esc(t.teamHeading)}</h2><div class="box beta-form"><p>${esc(t.team)}</p><div class="btn-row"><a class="btn btn-main plain" href="#">${esc(t.formButton)}</a></div><p class="note">${esc(t.privacyBefore)}<a href="#">${esc(t.privacyLink)}</a>${esc(t.privacyAfter)}</p></div>`;
+  return `<div class="doc">${head}${iosSection()}${team}</div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// End of a guide page (GuidePage.astro, GuideCta.astro)
+// ---------------------------------------------------------------------------------------------
+function guidePage(st) {
+  const g = GUIDE[view.lang], s = GUIDE_SHARED[view.lang];
+  return `<article class="doc guide"><header class="guide-head"><h1>${esc(g.heading)} <span class="sub">${esc(g.headingSub)}</span></h1><p class="byline"><span class="face"></span>${esc(s.bylinePrefix)} ${esc(s.author)} · ${esc(s.updatedPrefix)} ${UPDATED}</p></header>
+    ${skip('Ratgeber-Text unverändert')}
+    <section class="card cta" data-sec="cta"><span class="label">${esc(s.ctaLabel)}</span><h2>${esc(s.ctaTitle)}</h2><p>${E('ctaText')}</p>${stores(st, state.guide === 'same')}<p class="home-line">${esc(s.homeLead)} <a href="#">${esc(s.homeLink)} →</a></p></section>
+    ${skip('„' + s.authorLabel + '“ unverändert')}</article>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Search results, preview image (src/texts/og.ts) and structured data (Base.astro)
+// ---------------------------------------------------------------------------------------------
+function searchPage() {
+  const l = view.lang;
+  const hit = (path, title, desc) => `<div class="zz-hit"><span class="url">stavewise.app › ${path}</span><span class="t">${E(title)}</span><span class="d">${E(desc)}</span></div>`;
+  const H = l === 'de' ? ['Suchergebnisse', 'Vorschaubild für geteilte Links', 'Strukturierte Daten der Startseite, neu'] : ['Search results', 'Preview image for shared links', 'Structured data of the home page, new'];
+  const data = [['@type', 'MobileApplication'], ['name', 'Stavewise'], ['operatingSystem', 'iOS 18.5, iPadOS 18.5, Android 12'], ['applicationCategory', 'EducationalApplication'], ['availableOnDevice', 'iPhone, iPad, Android'], ['offers', 'price 0, priceCurrency EUR'], ['inLanguage', 'de, en'], ['url', 'https://stavewise.app/']];
+  return `<div class="zz-find">
+    <section data-sec="hits"><h2>${H[0]}</h2><div class="zz-hits">${hit(l, 'metaTitle', 'metaDescription')}${hit(l + ' › beta', 'betaTitle', 'betaDescription')}</div></section>
+    <section data-sec="og"><h2>${H[1]}</h2><div class="zz-og" style="background-image:url(${OG[l]})"><span class="sub">${E('ogSubline')}</span></div></section>
+    <section data-sec="data"><h2>${H[2]}</h2><dl class="zz-data">${data.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>
+  </div>`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The page
+// ---------------------------------------------------------------------------------------------
+function render() {
+  const S = sz(); const st = STATES.find(s => s.id === view.state);
+  const screen = document.getElementById('screen');
+  screen.className = view.scheme === 'dark' ? 'dark' : '';
+  screen.style.width = S.w + 'px';
+  const body = st.page === 'search' ? '' : st.page === 'home' ? homePage(st) : st.page === 'beta' ? betaPage(st) : guidePage(st);
+  screen.innerHTML = st.page === 'search' ? searchPage() : header(st) + `<main>${body}</main>` + footer(st, st.page === 'guide' ? 'bassClef' : st.page);
+  bindEditing();
+  document.body.classList.toggle('pg-bare', view.bare);
+  const z = view.bare ? 1 : view.zoom / 100;
+  const stage = document.getElementById('stage');
+  stage.style.transform = `scale(${z})`;
+  stage.style.width = S.w * z + 'px'; stage.style.height = screen.offsetHeight * z + 'px';
+  document.getElementById('fold').style.top = S.fold + 'px';
+}
+
+// In-place retouching: click a text, type, Enter takes it over.
+function bindEditing() {
+  document.querySelectorAll('#screen [data-k]').forEach(el => {
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    el.addEventListener('blur', e => {
+      const v = el.textContent.replace(/ /g, ' ').trim();
+      // An untouched text must not re-render: the click that moved the focus would land on a removed node.
+      if (v === T(el.dataset.k)) return;
+      if (v) copy[view.lang][el.dataset.k] = v;
+      const next = e.relatedTarget && e.relatedTarget.dataset ? e.relatedTarget.dataset.k : null;
+      updateAll();
+      if (next) { const n = document.querySelector(`#screen [data-k="${next}"]`); if (n) n.focus(); }
+    });
+  });
+}
+// Links in the drawing lead nowhere.
+document.getElementById('screen').addEventListener('click', e => { if (e.target.closest('a, summary [data-k]')) e.preventDefault(); });
+
+function jumpTo(sec) {
+  const vp = document.getElementById('viewport'), el = document.querySelector(`#screen [data-sec="${sec}"]`);
+  if (el) vp.scrollTo({ top: el.getBoundingClientRect().top - vp.getBoundingClientRect().top + vp.scrollTop - 24, behavior:'smooth' });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Controls and prompt
+// ---------------------------------------------------------------------------------------------
+function segRow(label, opts, get, set, isChanged) {
+  const wrap = document.createElement('div');
+  wrap.innerHTML = `<label class="pg-row">${label}</label><div class="pg-seg"></div>`;
+  const seg = wrap.querySelector('.pg-seg');
+  for (const [v, l] of opts) {
+    const b = document.createElement('button'); b.textContent = l;
+    b.className = (get() === v ? 'on' : '') + (isChanged && get() === v && isChanged(v) ? ' changed' : '');
+    b.onclick = () => { set(v); updateAll(); };
+    seg.appendChild(b);
+  }
+  return wrap;
+}
+function buildControls() {
+  const c = document.getElementById('controls'); c.innerHTML = '';
+  const h = t => { const e = document.createElement('h2'); e.textContent = t; c.appendChild(e); };
+  const hint = t => { const p = document.createElement('p'); p.className = 'pg-hint'; p.textContent = t; c.appendChild(p); };
+  h('Vorschau');
+  const sel = document.createElement('div');
+  sel.innerHTML = `<label class="pg-row">Zustand</label><select>${STATES.map(s => `<option value="${s.id}" ${s.id === view.state ? 'selected' : ''}>${s.label}</option>`).join('')}</select>`;
+  sel.querySelector('select').onchange = e => { view.state = e.target.value; updateAll(); document.getElementById('viewport').scrollTop = 0; };
+  c.appendChild(sel);
+  c.appendChild(segRow('Größe', Object.entries(SIZES).map(([k, v]) => [k, v.label]), () => view.size, v => { view.size = v; view.zoom = v === 'desktop' ? 60 : 100; }));
+  c.appendChild(segRow('Erscheinungsbild', [['light','hell'],['dark','dunkel']], () => view.scheme, v => view.scheme = v));
+  c.appendChild(segRow('Sprache', [['de','DE'],['en','EN']], () => view.lang, v => view.lang = v));
+  c.appendChild(segRow('Ausschnitt', [['all','ganze Seite'],['changed','nur Geändertes']], () => view.cut, v => view.cut = v));
+  c.appendChild(segRow('Zoom', ZOOMS.map(z => [z, z + ' %']), () => String(view.zoom), v => view.zoom = +v));
+  const page = STATES.find(s => s.id === view.state).page;
+  const jumps = { home:[['hero','Hero'],['readouts','Kennzahlen'],['ways','Zwei Wege, Preis'],['faq','Fragen'],['foot','Fuß']], search:[['hits','Suchergebnisse'],['og','Vorschaubild'],['data','Strukturierte Daten']], beta:[['ios','iOS-Abschnitt'],['foot','Fuß']], guide:[['cta','Ruf zur Handlung'],['foot','Fuß']] }[page];
+  const jw = document.createElement('div'); jw.innerHTML = '<label class="pg-row">Springen zu</label><div class="pg-seg"></div>';
+  for (const [sec, l] of jumps) { const b = document.createElement('button'); b.textContent = l; b.onclick = () => jumpTo(sec); jw.querySelector('.pg-seg').appendChild(b); }
+  c.appendChild(jw);
+  hint('Der gelbe Strich links markiert das Ende des ersten Bildschirms.');
+  let group = null;
+  for (const d of CONTROL_DEFS) {
+    if (d.group !== group) { h(d.group); group = d.group; }
+    c.appendChild(segRow(d.label, d.options, () => state[d.key], v => state[d.key] = v, v => v !== DEFAULTS[d.key]));
+  }
+  h('Presets');
+  const pr = document.createElement('div'); pr.className = 'pg-seg';
+  for (const [name, p] of Object.entries(PRESETS)) { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { Object.assign(state, p); updateAll(); }; pr.appendChild(b); }
+  c.appendChild(pr);
+  h('Notiz');
+  const ta = document.createElement('textarea'); ta.value = note; ta.placeholder = 'Alles, was kein Regler bietet …';
+  ta.oninput = () => { note = ta.value; updatePrompt(); };
+  c.appendChild(ta);
+  hint('Texte retuschieren: in der Vorschau auf einen neuen Text klicken und tippen, Enter übernimmt. Die übrigen Texte sind die der Seite.');
+  const m = document.createElement('div'); m.className = 'pg-markers';
+  m.innerHTML = MARKERS.map(x => '<div>' + esc(x).replace(/^([A-Z]{4,})/, '<b>$1</b>') + '</div>').join('');
+  c.appendChild(m);
+}
+
+function updatePrompt() {
+  const st = STATES.find(s => s.id === view.state);
+  const lines = [];
+  lines.push(`Bildschirm: ${SCREEN_NAME}, Runde ${ROUND}.`);
+  lines.push(`Größe: ${sz().label}, ${view.scheme === 'light' ? 'hell' : 'dunkel'}, ${view.lang.toUpperCase()}.`);
+  lines.push(`Zustand: ${st.label}.`);
+  const changed = {};
+  for (const d of CONTROL_DEFS) {
+    if (state[d.key] !== DEFAULTS[d.key]) {
+      changed[d.key] = state[d.key];
+      const from = d.options.find(o => o[0] === DEFAULTS[d.key])[1], to = d.options.find(o => o[0] === state[d.key])[1];
+      lines.push(`- ${d.group} / ${d.label}: „${to}“ statt „${from}“.`);
+    }
+  }
+  // The word joiners (U+2060) in the texts only keep "E-Piano" together.
+  const copyChanged = {};
+  for (const lang of ['de', 'en']) for (const k of Object.keys(COPY_DEFAULTS[lang])) {
+    if (copy[lang][k] !== COPY_DEFAULTS[lang][k]) {
+      (copyChanged[lang] ||= {})[k] = copy[lang][k];
+      lines.push(`- Text ${lang.toUpperCase()} ${k}: „${COPY_DEFAULTS[lang][k]}“ → „${copy[lang][k]}“.`);
+    }
+  }
+  if (Object.keys(changed).length === 0 && Object.keys(copyChanged).length === 0) lines.push('- Keine Änderung an Reglern oder Texten.');
+  if (note.trim()) lines.push('', 'Notiz: ' + note.trim());
+  lines.push('', 'State: ' + JSON.stringify({ round: ROUND, changed, copy: copyChanged }));
+  document.getElementById('prompt').textContent = lines.join('\n');
+}
+
+function updateAll() { writeHash(); buildControls(); render(); updatePrompt(); }
+
+document.getElementById('copy').onclick = async () => {
+  const b = document.getElementById('copy');
+  try { await navigator.clipboard.writeText(document.getElementById('prompt').textContent); b.textContent = 'Kopiert!'; }
+  catch { b.textContent = 'Kopieren fehlgeschlagen'; }
+  setTimeout(() => b.textContent = 'Prompt kopieren', 1400);
+};
+window.addEventListener('hashchange', () => { readHash(); updateAll(); });
+readHash();
+// The page height is measured from text, so it is drawn again once the embedded fonts are in.
+document.fonts.ready.then(updateAll);
+document.fonts.addEventListener('loadingdone', updateAll);
+updateAll();
+</script>
+</body>
+</html>
