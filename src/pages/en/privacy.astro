@@ -3,16 +3,17 @@ import Base from '../../layouts/Base.astro';
 import { supportMail } from '../../site';
 import { privacy } from '../../texts/privacy';
 
-// Draft from #542 ("Entwürfe zur Freigabe", section 2) verbatim; only markup
-// added. Numbered items are <h3>, the parts are <h2> with fixed ids.
+// Drafts from #542 ("Entwürfe zur Freigabe", section 2) and, for iPhone and iPad,
+// Spec 51 (stavewise#1406) verbatim; only markup added. Numbered items are <h3>, the parts
+// are <h2> with fixed ids.
 const t = privacy.en;
 const support = `mailto:${supportMail}`;
 ---
 <Base lang="en" page="privacy" title={t.title} description={t.description}>
   <div class="doc">
     <h1>{t.heading}</h1>
-    <p>Last updated: 1 November 2026</p>
-    <p>This policy covers the Stavewise app (Part A) and the website stavewise.app (Part B).</p>
+    <p>Last updated: 19 December 2026</p>
+    <p>This policy covers the Stavewise app on Android, iPhone and iPad (Part A) and the website stavewise.app (Part B).</p>
     <p>
       <strong>Controller</strong><br />
       Mind the Brain FlexCo, Mentlgasse 1/Raum 13, 6020 Innsbruck, Austria<br />
@@ -20,31 +21,39 @@ const support = `mailto:${supportMail}`;
     </p>
 
     <h2 id="app">{t.app}</h2>
-    <p><strong>In short:</strong> Stavewise needs no account and no internet connection. The app doesn't collect any data and sends nothing to us. Everything you practise stays on your device. Data only flows through Google services you use yourself (purchase, rating, backup, crash reports), and when you write to us.</p>
+    <p><strong>In short:</strong> Stavewise needs no account and no internet connection. The app doesn't collect any data and sends nothing to us. Everything you practise stays on your device. Data only flows through Google or Apple services you use yourself (purchase, rating, backup, crash reports), and when you write to us.</p>
 
     <h3>1. What is stored on your device</h3>
-    <p>Practice results, statistics, streak, settings, the remembered piano (name and connection address), the time of your reminder and whether you bought the full version. This data lives in the app's private storage. We have no access to it. You delete it by uninstalling the app or clearing its data in Android settings.</p>
+    <p>Practice results, statistics, streak, settings, the remembered piano (name and connection address), the time of your reminder and whether you bought the full version. This data lives in the app's private storage. We have no access to it. On Android you delete it by uninstalling the app or clearing its data in Android settings. On iPhone and iPad it disappears when you delete the app.</p>
 
     <h3>2. Bluetooth and USB</h3>
-    <p>To find and connect your digital piano via Bluetooth (BLE MIDI), the app asks for the "Nearby devices" permission. The app does not derive your location from the scan. The piano's name and address stay on your device. For a piano on a USB cable, Android itself asks whether the app may access the device.</p>
+    <p>To find and connect your digital piano via Bluetooth (BLE MIDI), the app needs your permission. The app does not derive your location from the scan. The piano's name and address stay on your device.</p>
+    <p>On Android, the app asks for the "Nearby devices" permission. For a piano on a USB cable, Android itself asks whether the app may access the device.</p>
+    <p>On iPhone and iPad, iOS asks whether the app may use Bluetooth. For a piano on a USB cable, the app needs no permission.</p>
 
     <h3>3. Reminders</h3>
-    <p>If you turn on a daily reminder in the settings, Android asks for permission to show notifications. The app schedules the reminder on your device. There is no push service, and we learn nothing about it. You turn it off in the app or in Android settings.</p>
+    <p>If you turn on a daily reminder in the settings, the app schedules it on your device. There is no push service, and we learn nothing about it.</p>
+    <p>On Android, the system asks for permission to show notifications. You turn the reminder off in the app or in Android settings.</p>
+    <p>On iPhone and iPad, iOS asks whether the app may send notifications. The app schedules up to 14 reminders ahead. You turn them off in the app or in Settings under "Notifications".</p>
 
-    <h3>4. Android backup</h3>
-    <p>Android can back up the app's data (practice progress and settings) to your Google account so it returns on a new device. From Android 9 on, the backup is encrypted with your device's screen lock. We have no access to it. The app excludes the purchase status from the backup; Google Play provides it again. You turn the backup off in Android settings. Google is responsible for it; Google's privacy policy applies (<a href="https://policies.google.com/privacy">policies.google.com/privacy</a>).</p>
+    <h3>4. Backup</h3>
+    <p>On Android, the system can back up the app's data (practice progress and settings) to your Google account so it returns on a new device. From Android 9 on, the backup is encrypted with your device's screen lock. We have no access to it. The app excludes the purchase status from the backup; Google Play provides it again. You turn the backup off in Android settings. Google is responsible for it; Google's privacy policy applies (<a href="https://policies.google.com/privacy">policies.google.com/privacy</a>).</p>
+    <p>On iPhone and iPad, the app's data (practice progress and settings) is part of your iCloud backup or of the backup on your computer, if you use one. We have no access to it. The app excludes the purchase status from the backup; the App Store provides it again. Apple is responsible for it; Apple's privacy policy applies (<a href="https://www.apple.com/legal/privacy/">apple.com/legal/privacy</a>).</p>
 
     <h3>5. Buying the full version</h3>
-    <p>You buy the full version through Google Play. Your contracting party is Google Commerce Limited. You enter payment details only with Google; the app doesn't see them. Google Play tells the app whether you own the full version; the app stores this on your device. For accounting, tax and refunds, Google provides us with order data (such as order number, product, price, country and time). The legal bases are processing the purchase (Art 6(1)(b) GDPR) and our statutory retention duty (Art 6(1)(c) GDPR, Section 132 of the Austrian Federal Fiscal Code, seven years).</p>
+    <p>On Android, you buy the full version through Google Play. Your contracting party is Google Commerce Limited. You enter payment details only with Google; the app doesn't see them. Google Play tells the app whether you own the full version; the app stores this on your device. For accounting, tax and refunds, Google provides us with order data (such as order number, product, price, country and time). The legal bases are processing the purchase (Art 6(1)(b) GDPR) and our statutory retention duty (Art 6(1)(c) GDPR, Section 132 of the Austrian Federal Fiscal Code, seven years).</p>
+    <p>On iPhone and iPad, you buy the full version in the App Store. The seller in the EU is Apple Distribution International Ltd. You enter payment details only with Apple; the app doesn't see them. The App Store tells the app whether you own the full version; the app stores this on your device. From Apple we only receive aggregated sales reports, such as how often the full version was bought in a country on a given day, without any details about you.</p>
 
     <h3>6. Ratings</h3>
-    <p>After some practice, the app may show Google Play's rating dialog once. Stars and text go straight to Google Play and appear there publicly; the app doesn't see them. Google Play's terms apply.</p>
+    <p>On Android, the app may show Google Play's rating dialog once after some practice. Stars and text go straight to Google Play and appear there publicly; the app doesn't see them. Google Play's terms apply.</p>
+    <p>On iPhone and iPad, the app may request Apple's rating dialog once after some practice; iOS decides whether it appears. Stars and text go straight to Apple and appear in the App Store; the app doesn't see them. Apple's terms apply.</p>
 
-    <h3>7. Crash reports (Android Vitals)</h3>
-    <p>If you allowed your device to share usage and diagnostics data with Google, we receive reports on crashes and frozen screens through the Google Play Console: device model, Android version, app version and the place in the code, without your name or account. This is Google's processing; you control it in Android settings.</p>
+    <h3>7. Crash reports</h3>
+    <p>On Android, we receive reports on crashes and frozen screens (Android Vitals) through the Google Play Console if you allowed your device to share usage and diagnostics data with Google: device model, Android version, app version and the place in the code, without your name or account. This is Google's processing; you control it in Android settings.</p>
+    <p>On iPhone and iPad, we receive crash reports only through Apple and only if "Share With App Developers" is turned on under Settings &gt; Privacy &amp; Security &gt; Analytics &amp; Improvements: device model, iOS version, app version and the place in the code, without your name or your Apple Account. This is Apple's processing; you control it there. The app's own record of the last crash stays on your device; we only see it if you send us the diagnostics yourself (item 8).</p>
 
     <h3>8. Support and diagnostics</h3>
-    <p>If you write to <a href={support}>{supportMail}</a>, we process your email address, your message and, if you paste it, the diagnostics and, after a previous crash, the technical record of the crash (stack trace). The diagnostics only exist when you tap "Copy diagnostics" under "About", and they only leave your device if you send them yourself. They contain the app version, device, Android version with security patch level, connection type, the piano's name, the last connection error, the time and type of the app's last crash and the time of its last freeze, nothing about your practice. We use this data to answer your request (Art 6(1)(b) GDPR, for general questions Art 6(1)(f)). We delete it once your request is resolved, at the latest two years after the last message, unless a statutory retention duty requires longer. Our email service is Microsoft 365 (Microsoft Ireland Operations Limited) as processor; where data reaches the USA, this is based on the EU-US Data Privacy Framework and standard contractual clauses.</p>
+    <p>If you write to <a href={support}>{supportMail}</a>, we process your email address, your message and, if you paste it, the diagnostics and, after a previous crash, the technical record of the crash (stack trace). The diagnostics only exist when you tap "Copy diagnostics" under "About", and they only leave your device if you send them yourself. They contain the app version, device, system version (on Android with security patch level), connection type, the piano's name, the last connection error, the time and type of the last crash, whether the full version is unlocked and, on Android, the time of the app's last freeze, nothing about your practice. We use this data to answer your request (Art 6(1)(b) GDPR, for general questions Art 6(1)(f)). We delete it once your request is resolved, at the latest two years after the last message, unless a statutory retention duty requires longer. Our email service is Microsoft 365 (Microsoft Ireland Operations Limited) as processor; where data reaches the USA, this is based on the EU-US Data Privacy Framework and standard contractual clauses.</p>
 
     <h2 id="website">{t.website}</h2>
 
@@ -61,7 +70,7 @@ const support = `mailto:${supportMail}`;
     <p>For the test before launch we use three forms in Microsoft Forms: application, report and a voluntary follow-up. In the application you enter the email address of your Google account in the Play Store and details about your piano, device and Android version. We use them to select testers and admit them to the test in Google Play. In the report and the follow-up you enter the same email address and your experience with the app. We use them to evaluate bugs and compatibility, to match the full version to you and to manage the beta channel. We add piano and device details to the list of tested pianos without your name. The legal basis is your consent (Art 6(1)(a) GDPR), which you can withdraw by email at any time. We delete applications we don't select and follow-up answers when the test ends, and your email address in the report once you have received the full version; testers who stay in the beta channel, when they leave. Microsoft (Microsoft Ireland Operations Limited) processes the data as processor; for transfers to the USA see Part A, item 8.</p>
 
     <h3>5. Open beta for iPhone and iPad (TestFlight)</h3>
-    <p>The beta for iPhone and iPad runs through TestFlight, a service by Apple. You need the TestFlight app and an Apple Account; Apple describes which data it processes in its <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">notes on TestFlight</a>. If you join through the public link, you appear to us without a name and without an email address. Apple shows us when the beta was installed, how often it was opened and whether it crashed. If you send feedback from TestFlight, we receive your comment, your screenshots or the crash report, along with details about your device (model, iOS version, language, time zone, connection type, battery level, free storage, screen size), and your email address only if you enter it yourself. We use this to fix bugs and to evaluate which pianos and devices work. The legal basis is our legitimate interest (Art 6(1)(f) GDPR). We add piano and device details to the list of tested pianos without your name. We use your email address only for follow-up questions about your feedback and do not store it outside TestFlight. Apple retains feedback for one year. For the beta app itself, Part A applies accordingly; Apple’s services take the place of Google’s: purchase through the App Store (free in the beta), backup through iCloud, crash reports through TestFlight.</p>
+    <p>The beta for iPhone and iPad runs through TestFlight, a service by Apple. You need the TestFlight app and an Apple Account; Apple describes which data it processes in its <a href="https://www.apple.com/legal/privacy/data/en/test-flight/">notes on TestFlight</a>. If you join through the public link, you appear to us without a name and without an email address. Apple shows us when the beta was installed, how often it was opened and whether it crashed. If you send feedback from TestFlight, we receive your comment, your screenshots or the crash report, along with details about your device (model, iOS version, language, time zone, connection type, battery level, free storage, screen size), and your email address only if you enter it yourself. We use this to fix bugs and to evaluate which pianos and devices work. The legal basis is our legitimate interest (Art 6(1)(f) GDPR). We add piano and device details to the list of tested pianos without your name. We use your email address only for follow-up questions about your feedback and do not store it outside TestFlight. Apple retains feedback for one year. Part A applies to the beta app.</p>
 
     <h3>6. Email</h3>
     <p>Part A, item 8 applies to emails to us.</p>
