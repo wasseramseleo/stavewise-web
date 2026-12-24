@@ -16,8 +16,8 @@ describe('sitemap.xml', () => {
     expect(doc.documentElement.namespaceURI).toBe('http://www.sitemaps.org/schemas/sitemap/0.9');
   });
 
-  it('lists exactly the HTML pages in dist/ (without og/), in canonical form', () => {
-    const pages = FILES.filter((file) => file.endsWith('.html') && !file.startsWith('og/'));
+  it('lists exactly the HTML pages in dist/ (without og/ and the ad landing pages), in canonical form', () => {
+    const pages = FILES.filter((file) => file.endsWith('.html') && !file.startsWith('og/') && !file.startsWith('de/start/'));
     expect(pages).toHaveLength(18);
     expect([...locs()].sort()).toEqual(pages.map((file) => ORIGIN + pathOfFile(file)).sort());
   });
