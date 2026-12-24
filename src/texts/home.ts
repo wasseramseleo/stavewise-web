@@ -293,6 +293,12 @@ export const home: Record<Lang, HomeTexts> = {
   },
 };
 
+/** Stands in for the question on the iOS beta on the landing pages of the Meta ads, which are German only (stavewise#1024). */
+export const androidOnlyQuestion: Question = {
+  question: 'Gibt es Stavewise für iPhone?',
+  answers: ['Nein, nur für Android.'],
+};
+
 /** The claim split for setting: [upright lead, italic end]. */
 export function claimParts(t: HomeTexts): readonly [string, string] {
   if (!t.heading.endsWith(t.headingItalic)) throw new Error(`headingItalic must end the heading: ${t.heading}`);

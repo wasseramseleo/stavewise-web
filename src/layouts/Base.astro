@@ -11,7 +11,7 @@ interface Props {
   page: PageName;
   title: string;
   description: string;
-  /** Only on the landing pages of the Meta ads, which are copies of the home page. */
+  /** Only on the landing pages of the Meta ads, which are copies of the home page without the open iOS beta. */
   cell?: HookCell;
 }
 
@@ -83,7 +83,7 @@ const jsonLd =
         <div class="brand">
           <Wordmark class="wordmark" />
           <span>{t.company}</span>
-          <p class="trademark">{t.trademark} {t.trademarkApple}</p>
+          <p class:list={['trademark', cell && 'google-only']}>{cell ? t.trademark : `${t.trademark} ${t.trademarkApple}`}</p>
         </div>
         <nav class="pages" aria-label={t.footerNavLabel}>
           <a href={pathOf(lang, 'beta')}>{t.beta}</a>

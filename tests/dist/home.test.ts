@@ -308,8 +308,8 @@ describe.each(['de', 'en'] as const)('/%s/ home page', (lang) => {
 });
 
 describe('the old answer on iPhone', () => {
-  it('occurs on no page of dist/', () => {
-    const pages = FILES.filter((file) => file.endsWith('.html'));
+  it('occurs on no page of dist/ except the landing pages of the Meta ads (start.test.ts)', () => {
+    const pages = FILES.filter((file) => file.endsWith('.html') && !file.startsWith('de/start/'));
     expect(pages.filter((file) => read(file).includes(IOS.de.old) || read(file).includes(IOS.en.old))).toEqual([]);
   });
 });
