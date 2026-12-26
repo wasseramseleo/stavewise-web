@@ -8,9 +8,9 @@ import { pathOf } from '../src/lib/i18n.ts';
 
 const GUIDES = ['connect', 'cable', 'bassClef', 'bothHands', 'app'];
 
-test('72 pictures: 9 pages x 2 languages x 2 modes x 2 widths', () => {
-  assert.equal(SHOTS.length, 72);
-  assert.equal(new Set(SHOTS.map((s) => s.file)).size, 72);
+test('80 pictures: 10 pages x 2 languages x 2 modes x 2 widths', () => {
+  assert.equal(SHOTS.length, 80);
+  assert.equal(new Set(SHOTS.map((s) => s.file)).size, 80);
 });
 
 test('guide pages are shot under their paths from src/lib/i18n.ts', () => {
@@ -48,7 +48,7 @@ test('file names follow <lang>-<seite>-<hell|dunkel>-<breit|schmal>.png', () => 
   for (const file of files) {
     assert.match(
       file,
-      /^(de|en)-(start|beta|privacy|impressum|connect|cable|bassClef|bothHands|app)-(hell|dunkel)-(breit|schmal)\.png$/,
+      /^(de|en)-(start|beta|pianos|privacy|impressum|connect|cable|bassClef|bothHands|app)-(hell|dunkel)-(breit|schmal)\.png$/,
     );
   }
 });
@@ -85,7 +85,7 @@ test('index.html shows every picture once, in a table, without JavaScript', () =
   assert.match(html, /<table>/);
   assert.doesNotMatch(html, /<script/i);
   // One row per page and language, one column per mode and width.
-  assert.equal(html.split('<tr>').length - 1, 1 + 18 + 1);
+  assert.equal(html.split('<tr>').length - 1, 1 + 20 + 1);
 });
 
 test('index.html shows both preview images in a row of their own', () => {

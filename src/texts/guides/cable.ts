@@ -179,6 +179,9 @@ export const cable: Record<Lang, GuideTexts> = {
           {
             note: 'Adapter, Pianos mit USB-C und MIDI-Interfaces habe ich nicht getestet; dort stütze ich mich auf die verlinkten Handbücher der Hersteller.',
           },
+          {
+            related: { lead: 'Mit welchen Pianos läuft Stavewise?', text: 'Getestete Pianos', href: pathOf('de', 'pianos') },
+          },
         ],
       },
     ],
@@ -366,6 +369,9 @@ export const cable: Record<Lang, GuideTexts> = {
           },
           {
             note: 'I have not tested adapters, pianos with USB-C or MIDI interfaces; for those I rely on the manufacturers’ manuals linked above.',
+          },
+          {
+            related: { lead: 'Which pianos work with Stavewise?', text: 'Tested pianos', href: pathOf('en', 'pianos') },
           },
         ],
       },

@@ -1,4 +1,4 @@
-// Pure part of `npm run shots` (#603, stavewise#722): the 72 pictures, the
+// Pure part of `npm run shots` (#603, stavewise#722): the 80 pictures, the
 // preview images and the gallery index. The browser part lives in scripts/shots.mjs.
 import { posix } from 'node:path';
 // Node 22.18+ strips the types; the guide paths are not kept twice.
@@ -13,6 +13,7 @@ export const LANGS = ['de', 'en'];
 export const PAGES = [
   { page: 'start', name: 'home' },
   { page: 'beta', name: 'beta' },
+  { page: 'pianos', name: 'pianos' },
   { page: 'privacy', name: 'privacy' },
   { page: 'impressum', name: 'impressum' },
   { page: 'connect', name: 'connect' },

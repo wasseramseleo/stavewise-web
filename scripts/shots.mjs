@@ -1,4 +1,4 @@
-// `npm run shots` (#603, stavewise#722): renders all nine pages (DE/EN) light
+// `npm run shots` (#603, stavewise#722): renders all ten pages (DE/EN) light
 // and dark, wide and narrow, as full-page PNGs into shots/, copies the two
 // preview images from public/og/, and writes shots/index.html as a gallery
 // for the [Leo] PR. Needs a built dist/ (`npm run build`) and Chromium for

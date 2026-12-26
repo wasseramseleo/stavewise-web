@@ -1,0 +1,64 @@
+---
+// "Getestete Pianos", shared by /de/pianos and /en/pianos (stavewise#1408, drawing/pianos at 40340f5).
+// The list is one table with a <tbody> per piano. Its layout is a grid, which takes the table semantics
+// away in some browsers, hence the explicit roles.
+import '../styles/pianos.css';
+import Base from '../layouts/Base.astro';
+import GuideCta from './GuideCta.astro';
+import PianoIcon from './PianoIcon.astro';
+import { layout } from '../texts/layout';
+import { pianos, testedPianos } from '../texts/pianos';
+import { pathOf, type Lang } from '../lib/i18n';
+import { supportMail } from '../site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = pianos[lang];
+// The setup guides are the first group of the footer.
+const guides = layout[lang].guideGroups[0]!.guides;
+---
+<Base lang={lang} page="pianos" title={t.title} description={t.description}>
+  <div class="pianos">
+    <h1 id="pianos-title">{t.heading}</h1>
+    <p class="lead">{t.lead}</p>
+
+    <!-- [html-validate-disable-block no-redundant-role] -->
+    <table class="tested" role="table" aria-labelledby="pianos-title">
+      <thead role="rowgroup">
+        <tr role="row">{t.columns.map((column) => <th scope="col" role="columnheader">{column}</th>)}</tr>
+      </thead>
+      {testedPianos.map((piano, i) => (
+        <tbody class="piano" role="rowgroup" aria-labelledby={`piano-${i}`}>
+          <tr class="head" role="row"><th class="name" id={`piano-${i}`} scope="rowgroup" colspan="4" role="rowheader">{piano.name}</th></tr>
+          {piano.rows.map((row) => (
+            <tr class="row" role="row">
+              <td class="with" role="cell"><PianoIcon name={row.connection} /><span>{t.connections[row.connection]}</span></td>
+              <td class="with device" role="cell"><PianoIcon name={row.kind} /><span>{row.device} <span class="system">{row.system}</span></span></td>
+              <td class:list={['res', row.result]} role="cell"><span class="mark" aria-hidden="true"></span><span>{t.results[row.result]}</span></td>
+              <td class="hint" role="cell">{row.note?.[lang]}</td>
+            </tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+    <p class="list-note">
+      <span class="key"><span class="mark" aria-hidden="true"></span><span>{t.results.works}: {t.worksText}</span></span>
+      <span>{t.updated}</span>
+    </p>
+
+    <section class="missing" aria-labelledby="missing-title">
+      <h2 id="missing-title">{t.missingHeading}</h2>
+      <p>{t.missingText}</p>
+      <ul class="ports">
+        {t.ports.map(([connection, name, look]) => <li><PianoIcon name={connection} /><span><b>{name}</b> <small>{look}</small></span></li>)}
+      </ul>
+      <p class="write">{t.write} <a class="mono" href={`mailto:${supportMail}`}>{supportMail}</a></p>
+      <p class="more"><span class="label">{t.moreLabel}</span> {guides.map(([guide, text]) => <a href={pathOf(lang, guide)}>{text}</a>)}</p>
+    </section>
+
+    <GuideCta lang={lang} short />
+  </div>
+</Base>

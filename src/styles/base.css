@@ -87,19 +87,21 @@ img { display: block; height: auto; max-width: 100%; }
 .foot .brand { display: grid; gap: 10px; }
 .foot .brand span { font: italic 400 16px/1.4 var(--serif); }
 /* The trademark lines of Google Play and Apple keep to a column, so the page links stay beside them on desktop (stavewise#1147). */
-.foot .brand .trademark { font-size: 12px; max-width: 54ch; text-wrap: pretty; }
+.foot .brand .trademark { font-size: 12px; max-width: 46ch; text-wrap: pretty; }
 /* Google's line alone, on the landing pages of the Meta ads, needs no column. */
 .foot .brand .google-only { max-width: none; text-wrap: wrap; }
 .foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-.foot .pages a { font: 500 11px/1.3 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; }
+/* Tight enough for six links beside the brand on desktop, in both languages. */
+.foot .pages { column-gap: 16px; }
+.foot .pages a { font: 500 11px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); text-decoration: none; }
 .foot .pages a.mail { font-size: 12px; letter-spacing: 0.02em; text-transform: none; }
 .foot .pages a:hover { text-decoration: underline; }
-/* Guide row above the footer, grouped by topic (launch § 14.6, variant C) */
-.foot .guides { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 16px 32px; align-items: start; border-bottom: 1px solid var(--outline); }
+/* Guide row above the footer, grouped by topic (launch § 14.6, variant C). Its hairline ends with the text column, not 16px beside it (drawing/pianos at 40340f5). */
+.foot .guides { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 16px 32px; align-items: start; background: linear-gradient(var(--outline), var(--outline)) 50% 100% / calc(100% - 32px) 1px no-repeat; }
 .foot .guides .label { font: italic 400 22px/1.2 var(--serif); letter-spacing: 0; text-transform: none; color: var(--ink); }
 .foot .guides .group-name { font: 500 11px/1.3 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
 .foot .guides ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
-.foot .guides li > * { font: 400 17px/1.4 var(--serif); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.foot .guides li > * { display: block; text-wrap: balance; font: 400 17px/1.4 var(--serif); color: var(--ink); text-transform: none; letter-spacing: 0; }
 .foot .guides [aria-current="page"] { font-style: italic; }
 .foot .guides a { text-decoration: none; }
 .foot .guides a:hover { text-decoration: underline; }

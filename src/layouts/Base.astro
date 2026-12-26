@@ -86,6 +86,7 @@ const jsonLd =
           <p class:list={['trademark', cell && 'google-only']}>{cell ? t.trademark : `${t.trademark} ${t.trademarkApple}`}</p>
         </div>
         <nav class="pages" aria-label={t.footerNavLabel}>
+          <a href={pathOf(lang, 'pianos')}>{t.pianos}</a>
           <a href={pathOf(lang, 'beta')}>{t.beta}</a>
           <a href={pathOf(lang, 'impressum')}>{t.impressum}</a>
           <a href={pathOf(lang, 'privacy')}>{t.privacy}</a>

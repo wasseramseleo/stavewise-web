@@ -5,6 +5,7 @@ export const LANGS: readonly Lang[] = ['de', 'en'];
 export type PageName =
   | 'home'
   | 'beta'
+  | 'pianos'
   | 'privacy'
   | 'impressum'
   | 'connect'
@@ -19,6 +20,7 @@ export const otherLang = (lang: Lang): Lang => (lang === 'de' ? 'en' : 'de');
 const SLUGS: Record<Lang, Record<Exclude<PageName, 'home'>, string>> = {
   de: {
     beta: 'beta',
+    pianos: 'pianos',
     privacy: 'privacy',
     impressum: 'impressum',
     connect: 'e-piano-mit-android-verbinden',
@@ -29,6 +31,7 @@ const SLUGS: Record<Lang, Record<Exclude<PageName, 'home'>, string>> = {
   },
   en: {
     beta: 'beta',
+    pianos: 'pianos',
     privacy: 'privacy',
     impressum: 'impressum',
     connect: 'connect-digital-piano-to-android',
@@ -43,6 +46,7 @@ const SLUGS: Record<Lang, Record<Exclude<PageName, 'home'>, string>> = {
 const NEUTRAL: Record<PageName, string | null> = {
   home: '/',
   beta: '/beta',
+  pianos: '/pianos',
   privacy: '/privacy',
   impressum: '/impressum',
   connect: null,
@@ -60,4 +64,4 @@ export const pathOf = (lang: Lang, page: PageName): string =>
 export const neutralPathOf = (page: PageName): string | null => NEUTRAL[page];
 
 /** Pages that are built today; the sitemap lists exactly these. Each guide ticket adds its page. */
-export const BUILT_PAGES: readonly PageName[] = ['home', 'beta', 'privacy', 'impressum', 'connect', 'cable', 'bassClef', 'bothHands', 'app'];
+export const BUILT_PAGES: readonly PageName[] = ['home', 'beta', 'pianos', 'privacy', 'impressum', 'connect', 'cable', 'bassClef', 'bothHands', 'app'];

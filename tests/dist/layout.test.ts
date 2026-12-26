@@ -143,9 +143,9 @@ describe('dist/ as a whole', () => {
     expect(FILES).toContain('fonts/JETBRAINS-MONO-OFL.txt');
   });
 
-  it('keeps the trademark paragraph to 54 characters, so the page links stay beside it on desktop', () => {
+  it('keeps the trademark paragraph to 46 characters, so the six page links stay beside it on desktop', () => {
     const css = FILES.filter((file) => file.endsWith('.css')).map(read).join('\n');
-    expect(css).toMatch(/\.foot \.brand \.trademark\{[^}]*max-width:\s*54ch/);
+    expect(css).toMatch(/\.foot \.brand \.trademark\{[^}]*max-width:\s*46ch/);
   });
 
   it('has no page at the root (nginx picks the language)', () => {

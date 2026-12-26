@@ -17,6 +17,8 @@ export interface LayoutTexts {
   /** Apple's trademark line, in the same paragraph after Google's (spec stavewise#1144, ticket stavewise#1147). */
   trademarkApple: string;
   footerNavLabel: string;
+  /** Footer link to /pianos (stavewise#1408). */
+  pianos: string;
   /** Footer link to /beta, the page about the open test (launch § 15.8, /beta Nr. 3). */
   beta: string;
   impressum: string;
@@ -36,6 +38,7 @@ export const layout: Record<Lang, LayoutTexts> = {
     trademark: 'Google Play und das Google Play-Logo sind Marken von Google LLC.',
     trademarkApple: 'iPhone, iPad und TestFlight sind Marken von Apple Inc., eingetragen in den USA und weiteren Ländern. App Store ist eine Dienstleistungsmarke von Apple Inc.',
     footerNavLabel: 'Weitere Seiten',
+    pianos: 'Getestete Pianos',
     beta: 'Offener Test',
     impressum: 'Impressum',
     privacy: 'Datenschutz',
@@ -46,7 +49,7 @@ export const layout: Record<Lang, LayoutTexts> = {
         name: 'Technik',
         guides: [
           ['connect', 'E-Piano mit Android verbinden'],
-          ['cable', 'Welches Kabel: USB to Host und OTG'],
+          ['cable', 'Welches Kabel: USB\u00a0to\u00a0Host und\u00a0OTG'],
         ],
       },
       {
@@ -66,6 +69,7 @@ export const layout: Record<Lang, LayoutTexts> = {
     trademark: 'Google Play and the Google Play logo are trademarks of Google LLC.',
     trademarkApple: 'iPhone, iPad and TestFlight are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.',
     footerNavLabel: 'More pages',
+    pianos: 'Tested pianos',
     beta: 'Early access',
     impressum: 'Legal notice',
     privacy: 'Privacy policy',
@@ -77,7 +81,7 @@ export const layout: Record<Lang, LayoutTexts> = {
         name: 'Setup',
         guides: [
           ['connect', 'Connect a digital piano to Android'],
-          ['cable', 'Which cable: USB to Host and OTG'],
+          ['cable', 'Which cable: USB\u00a0to\u00a0Host and\u00a0OTG'],
         ],
       },
       {
