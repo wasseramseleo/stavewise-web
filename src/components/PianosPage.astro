@@ -22,17 +22,17 @@ const guides = layout[lang].guideGroups[0]!.guides;
 ---
 <Base lang={lang} page="pianos" title={t.title} description={t.description}>
   <div class="pianos">
-    <h1>{t.heading}</h1>
+    <h1 id="pianos-title">{t.heading}</h1>
     <p class="lead">{t.lead}</p>
 
     <!-- [html-validate-disable-block no-redundant-role] -->
-    <table class="tested" role="table">
+    <table class="tested" role="table" aria-labelledby="pianos-title">
       <thead role="rowgroup">
         <tr role="row">{t.columns.map((column) => <th scope="col" role="columnheader">{column}</th>)}</tr>
       </thead>
-      {testedPianos.map((piano) => (
-        <tbody class="piano" role="rowgroup">
-          <tr class="head" role="row"><th class="name" scope="rowgroup" colspan="4" role="rowheader">{piano.name}</th></tr>
+      {testedPianos.map((piano, i) => (
+        <tbody class="piano" role="rowgroup" aria-labelledby={`piano-${i}`}>
+          <tr class="head" role="row"><th class="name" id={`piano-${i}`} scope="rowgroup" colspan="4" role="rowheader">{piano.name}</th></tr>
           {piano.rows.map((row) => (
             <tr class="row" role="row">
               <td class="with" role="cell"><PianoIcon name={row.connection} /><span>{t.connections[row.connection]}</span></td>

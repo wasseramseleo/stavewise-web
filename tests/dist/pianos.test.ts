@@ -55,6 +55,12 @@ describe.each(['de', 'en'] as const)('/%s/pianos', (lang) => {
     expect([...main(lang).querySelectorAll('thead th[scope="col"]')].map(text)).toEqual(HEAD[lang]);
   });
 
+  it('names the table after the page and each group after its piano', () => {
+    const label = (el: Element) => text(main(lang).querySelector(`#${el.getAttribute('aria-labelledby')}`));
+    expect(label(main(lang).querySelector('table')!)).toBe(text(main(lang).querySelector('h1')));
+    expect([...main(lang).querySelectorAll('tbody')].map(label)).toEqual(Object.keys(ROWS[lang]));
+  });
+
   it('hides every sign from screen readers, the word stands beside it', () => {
     const signs = [...main(lang).querySelectorAll('svg, .mark')];
     expect(signs.length).toBeGreaterThan(0);
