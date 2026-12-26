@@ -1,0 +1,19 @@
+---
+// Beta badge beside the Play badge (spec stavewise#1144, ticket stavewise#1146;
+// drawing/website-ios-beta at 3816bf9): the whole badge links to the iOS
+// section of /beta, never to TestFlight directly. Own style and own device icon
+// (a tablet and a phone as outlines): no icon, badge or file from Apple. Used in
+// the hero of the home page and in GuideCta, not on /beta. Both lines together
+// are the name of the link; the space between them keeps them apart for screen
+// readers, the grid of .two ignores it.
+import { iosBeta } from '../texts/iosBeta';
+import { pathOf, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = iosBeta[lang];
+---
+<a class="beta-badge" href={`${pathOf(lang, 'beta')}#ios`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.25 8V4.75a2 2 0 0 0-2-2h-9.5a2 2 0 0 0-2 2v14.5a2 2 0 0 0 2 2h6"/><rect x="13.25" y="10.75" width="8" height="10.5" rx="1.6"/></svg><span class="two"><span class="top">{t.badgeTop}</span>{' '}<span class="main">{t.badgeMain}</span></span></a>

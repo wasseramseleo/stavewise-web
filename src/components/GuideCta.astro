@@ -1,11 +1,12 @@
 ---
 // Call to action at the end of a guide page (launch § 14.5 Nr. 8): the Play
-// badge with the mono note beside it, the same as in the hero of the home page
-// (launch § 15.8 Nr. 4).
+// badge with the mono note below it and the beta badge beside them, the same
+// as in the hero of the home page (launch § 15.8 Nr. 4, ticket stavewise#1146).
 import { guideShared } from '../texts/guide';
 import { play } from '../texts/play';
 import { pathOf, type Lang } from '../lib/i18n';
 import PlayBadge from './PlayBadge.astro';
+import BetaBadge from './BetaBadge.astro';
 
 interface Props {
   lang: Lang;
@@ -18,9 +19,12 @@ const t = guideShared[lang];
   <span class="label">{t.ctaLabel}</span>
   <h2 id="cta-title">{t.ctaTitle}</h2>
   <p>{t.ctaText}</p>
-  <div class="btn-row">
-    <PlayBadge lang={lang} />
-    <span class="cta-note">{play[lang].note}</span>
+  <div class="stores">
+    <div class="store">
+      <PlayBadge lang={lang} />
+      <span class="cta-note">{play[lang].note}</span>
+    </div>
+    <div class="store"><BetaBadge lang={lang} /></div>
   </div>
   <p class="home-line">{t.homeLead} <a href={pathOf(lang, 'home')}>{t.homeLink} →</a></p>
 </section>

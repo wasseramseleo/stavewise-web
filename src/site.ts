@@ -10,6 +10,12 @@ export const supportMail = 'support@stavewise.app';
 export const betaFormUrl =
   'https://forms.office.com/Pages/ResponsePage.aspx?id=usvaxFJ9yUqH2KhXLAIoT2ieVcdFXUpHs7N5luK9m4lUNTE2R0kyRkRPRkc2QlBRS1hPUDExVDVMWS4u';
 
+/**
+ * Public TestFlight link of the open beta for iPhone and iPad, one for both
+ * languages (spec stavewise#1144, live since stavewise#1052).
+ */
+export const testFlightUrl = 'https://testflight.apple.com/join/wA2j8mNC';
+
 /** Hook cells of the Meta ads (launch § 8.9); each has its own landing page /de/start/<cell>. */
 export const HOOK_CELLS = ['hook-notenblatt', 'hook-kabel', 'hook-haende', 'hook-fehler'] as const;
 export type HookCell = (typeof HOOK_CELLS)[number];

@@ -22,6 +22,7 @@ const CASES = [
     ],
     feedback:
       'Klappt etwas nicht, oder fehlt dir etwas? Schreib an support@stavewise.app; mit Piano-Modell und Gerät helfen wir am schnellsten.',
+    iosHeading: 'Beta für iPhone und iPad',
     teamHeading: 'Ins Testteam',
     team: 'Für den geschlossenen Test suchen wir weiter Tester:innen mit möglichst verschiedenen Pianos und Geräten. Du übst etwa eine halbe Stunde, füllst einen Fragebogen aus (etwa 10 Minuten) und bekommst als Dank die Vollversion dauerhaft kostenlos.',
     button: 'Zum Bewerbungsformular',
@@ -43,6 +44,7 @@ const CASES = [
     ],
     feedback:
       'Something not working, or something missing? Write to support@stavewise.app; your piano model and device help us most.',
+    iosHeading: 'Beta for iPhone and iPad',
     teamHeading: 'Join the test team',
     team: 'For the closed test we are still looking for testers with as many different pianos and devices as possible. You practise for about half an hour, fill in a questionnaire (about 10 minutes) and get the full version for free, for good, as a thank-you.',
     button: 'Go to the application form',
@@ -57,6 +59,15 @@ describe.each(CASES)('$path', (c) => {
   const doc = () => documentOf(c.path);
   const main = () => doc().querySelector('main')!;
   const h2 = () => [...main().querySelectorAll('h2')];
+  const team = () => h2().find((h) => text(h) === c.teamHeading)!;
+  /** main without the section on the beta for iPhone and iPad (#ios, checked in ios-beta.test.ts). */
+  const withoutIos = () => {
+    const copy = main().cloneNode(true) as Element;
+    const ios = copy.querySelector('#ios')!;
+    while (ios.nextElementSibling && ios.nextElementSibling.tagName !== 'H2') ios.nextElementSibling.remove();
+    ios.remove();
+    return copy;
+  };
 
   it('is titled as the open test', () => {
     expect(text(doc().querySelector('title'))).toBe(c.title);
@@ -86,22 +97,22 @@ describe.each(CASES)('$path', (c) => {
   });
 
   it('says what the open test means in exactly three points', () => {
-    expect(h2().map(text)).toEqual([c.whatHeading, c.teamHeading]);
+    expect(h2().map(text)).toEqual([c.whatHeading, c.iosHeading, c.teamHeading]);
     const list = h2()[0]!.nextElementSibling!;
     expect(list.tagName).toBe('UL');
     expect([...list.querySelectorAll(':scope > li')].map(text)).toEqual(c.what);
-    expect(main().querySelectorAll('ol')).toHaveLength(0);
+    expect(withoutIos().querySelectorAll('ol')).toHaveLength(0);
   });
 
   it('asks for feedback by mail to the support address, before the test team', () => {
     const paragraphs = [...main().querySelectorAll('p')].filter((p) => text(p) === c.feedback);
     expect(paragraphs).toHaveLength(1);
     expect(paragraphs[0]!.querySelector('a')?.getAttribute('href')).toBe('mailto:support@stavewise.app');
-    expect(paragraphs[0]!.compareDocumentPosition(h2()[1]!) & 4).toBeTruthy();
+    expect(paragraphs[0]!.compareDocumentPosition(team()) & 4).toBeTruthy();
   });
 
   it('calls for the closed test team below, with the form and part B of the privacy policy', () => {
-    const form = h2()[1]!.nextElementSibling!;
+    const form = team().nextElementSibling!;
     expect(form.classList.contains('beta-form')).toBe(true);
     expect(text(form.querySelector('p'))).toBe(c.team);
     const buttons = [...form.querySelectorAll('a')].filter((a) => text(a) === c.button);
@@ -112,8 +123,8 @@ describe.each(CASES)('$path', (c) => {
     expect(privacy.map(text)).toEqual([c.privacyLink]);
   });
 
-  it('never says "Beta" on its own and does not promise "real" melodies', () => {
-    expect(text(main())).not.toMatch(/\bbeta\b/i);
+  it('never says "Beta" on its own about the open test and does not promise "real" melodies', () => {
+    expect(text(withoutIos())).not.toMatch(/\bbeta\b/i);
     expect(text(main())).not.toMatch(/echte\s+Melodien|real\s+melodies/i);
   });
 

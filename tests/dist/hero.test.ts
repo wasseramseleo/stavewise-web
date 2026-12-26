@@ -23,13 +23,13 @@ describe.each(['de', 'en'] as const)('/%s/ hero', (lang) => {
     expect(hero().querySelector('h1 em')?.textContent?.trim()).toBe(ITALIC_TAILS[lang]);
   });
 
-  it('has the Play badge to the store listing instead of a button, with a mono note beside it', () => {
+  it('has the Play badge to the store listing instead of a button, with a mono note below it in its group', () => {
     expect(hero().querySelectorAll('a.btn')).toHaveLength(0);
     const badges = hero().querySelectorAll('a.play-badge');
     expect(badges).toHaveLength(1);
     expect(badges[0]!.getAttribute('href')).toBe(`https://play.google.com/store/apps/details?id=app.stavewise&hl=${lang}`);
     expect(badges[0]!.querySelector('img')?.getAttribute('alt')).toBe(BADGE_ALTS[lang]);
-    expect(hero().querySelector('.btn-row .cta-note')?.textContent?.trim()).toBe(CTA_NOTES[lang]);
+    expect(hero().querySelector('.store .cta-note')?.textContent?.trim()).toBe(CTA_NOTES[lang]);
   });
 
   it('shows no screenshot, only the badge as an image', () => {
