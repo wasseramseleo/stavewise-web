@@ -12,10 +12,9 @@ export const betaFormUrl =
 
 /**
  * Public TestFlight link of the open beta for iPhone and iPad, one for both
- * languages (spec stavewise#1144). Placeholder until "Offene Beta starten"
- * (stavewise#1052) enters the real link.
+ * languages (spec stavewise#1144, live since stavewise#1052).
  */
-export const testFlightUrl = 'https://testflight.apple.com/join/PLATZHALTER';
+export const testFlightUrl = 'https://testflight.apple.com/join/wA2j8mNC';
 
 /** Hook cells of the Meta ads (launch § 8.9); each has its own landing page /de/start/<cell>. */
 export const HOOK_CELLS = ['hook-notenblatt', 'hook-kabel', 'hook-haende', 'hook-fehler'] as const;

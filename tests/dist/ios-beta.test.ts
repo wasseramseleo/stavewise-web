@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { FILES, documentOf, pathOf, read } from './dist';
 
-const TESTFLIGHT_URL = 'https://testflight.apple.com/join/PLATZHALTER';
+const TESTFLIGHT_URL = 'https://testflight.apple.com/join/wA2j8mNC';
 
 const CASES = [
   {
