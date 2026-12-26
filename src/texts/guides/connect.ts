@@ -143,6 +143,9 @@ export const connect: Record<Lang, GuideTexts> = {
           {
             note: 'Ein Piano und zwei Geräte sind kein Beweis für jedes Modell. Welche Buchse und welches Bluetooth dein Piano hat, steht in seinem Handbuch.',
           },
+          {
+            related: { lead: 'Mit welchen Pianos läuft Stavewise?', text: 'Getestete Pianos', href: pathOf('de', 'pianos') },
+          },
         ],
       },
     ],
@@ -304,6 +307,9 @@ export const connect: Record<Lang, GuideTexts> = {
           },
           {
             note: 'One piano and two devices do not prove that every model works. Your piano’s manual tells you which ports and which kind of Bluetooth it has.',
+          },
+          {
+            related: { lead: 'Which pianos work with Stavewise?', text: 'Tested pianos', href: pathOf('en', 'pianos') },
           },
         ],
       },

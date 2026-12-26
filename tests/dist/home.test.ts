@@ -258,12 +258,12 @@ describe.each(['de', 'en'] as const)('/%s/ home page', (lang) => {
     expect(doc().body.textContent).not.toContain(IOS[lang].old);
   });
 
-  it('promises no "real melodies", names no price and links no pianos page', () => {
+  it('promises no "real melodies", names no price and links the pianos page only in the footer', () => {
     const text = doc().body.textContent ?? '';
     expect(text).not.toMatch(/echte Melodie/i);
     expect(text).not.toMatch(/real melod/i);
     expect(text).not.toContain('€');
-    const hrefs = [...doc().querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
+    const hrefs = [...doc().querySelectorAll('header a, main a')].map((a) => a.getAttribute('href') ?? '');
     expect(hrefs.filter((href) => href.includes('/pianos'))).toEqual([]);
   });
 

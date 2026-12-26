@@ -18,7 +18,7 @@ describe('sitemap.xml', () => {
 
   it('lists exactly the HTML pages in dist/ (without og/ and the ad landing pages), in canonical form', () => {
     const pages = FILES.filter((file) => file.endsWith('.html') && !file.startsWith('og/') && !file.startsWith('de/start/'));
-    expect(pages).toHaveLength(18);
+    expect(pages).toHaveLength(20);
     expect([...locs()].sort()).toEqual(pages.map((file) => ORIGIN + pathOfFile(file)).sort());
   });
 
